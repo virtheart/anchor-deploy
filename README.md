@@ -50,14 +50,16 @@ docker compose down -v
 
 ## 常驻服务（macOS / launchd）
 
-API 由用户级 LaunchAgent 托管，不依赖终端会话：
+API 与索引 worker 由用户级 LaunchAgent 托管，不依赖终端会话：
 
 ```bash
-./ops/install-host-services.sh   # 安装并启动 com.anchor.api / com.anchor.backup
+./ops/install-host-services.sh   # 安装并启动 com.anchor.api / com.anchor.worker / com.anchor.backup
 launchctl print gui/$(id -u)/com.anchor.api | head
 tail -f ~/Library/Logs/anchor-api.log
+tail -f ~/Library/Logs/anchor-worker.log
 ```
 
 - `com.anchor.api`：`uvicorn app.main:app` 监听 `127.0.0.1:8000`，`KeepAlive`，无 `--reload`。
+- `com.anchor.worker`：`python -m app.worker`，消费 RabbitMQ `anchor.jobs` 并维护 Meilisearch 索引；启动时自动建索引并在索引为空而库中有数据时全量重建。
 - `com.anchor.backup`：每天 03:30 执行 `ops/backup.sh`，`pg_dump` 到 `backups/`（保留 14 天），并在 API 日志超过 20MB 时轮转。
 - 容器日志使用 `json-file`，单文件 10MB × 3。
