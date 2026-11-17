@@ -1,0 +1,63 @@
+# anchor-deploy
+
+Anchor 的本地基础设施。只包含数据库与中间件，不包含 API / worker / Next.js。
+
+## 端口
+
+| 服务 | 容器内 | 宿主机 |
+|---|---|---|
+| PostgreSQL 18 | 5432 | 127.0.0.1:5433 |
+| Redis 8 | 6379 | 127.0.0.1:6379 |
+| Meilisearch | 7700 | 127.0.0.1:7701 |
+| RabbitMQ AMQP | 5672 | 127.0.0.1:5672 |
+| RabbitMQ 控制台 | 15672 | 127.0.0.1:15672 |
+
+> 本机旧项目已占用 5432 和 7700，所以新环境使用 5433 / 7701，互不干扰。
+
+## 使用
+
+```bash
+cd anchor-deploy
+
+docker compose up -d
+docker compose ps
+docker compose logs -f postgres
+```
+
+停止但保留数据：
+
+```bash
+docker compose down
+```
+
+删除数据（谨慎）：
+
+```bash
+docker compose down -v
+```
+
+## 连接信息
+
+见 `.env`。默认开发账号：
+
+- PostgreSQL：`anchor / anchor_dev_pg_2026`，库名 `anchor`
+- Redis：密码 `anchor_dev_redis_2026`
+- Meilisearch：`http://127.0.0.1:7701`，master key 见 `.env`
+- RabbitMQ：`anchor / anchor_dev_rabbit_2026`，vhost `anchor`
+  - 控制台：http://127.0.0.1:15672
+
+这些凭据只允许用于本机开发，生产部署必须全部替换。
+
+## 常驻服务（macOS / launchd）
+
+API 由用户级 LaunchAgent 托管，不依赖终端会话：
+
+```bash
+./ops/install-host-services.sh   # 安装并启动 com.anchor.api / com.anchor.backup
+launchctl print gui/$(id -u)/com.anchor.api | head
+tail -f ~/Library/Logs/anchor-api.log
+```
+
+- `com.anchor.api`：`uvicorn app.main:app` 监听 `127.0.0.1:8000`，`KeepAlive`，无 `--reload`。
+- `com.anchor.backup`：每天 03:30 执行 `ops/backup.sh`，`pg_dump` 到 `backups/`（保留 14 天），并在 API 日志超过 20MB 时轮转。
+- 容器日志使用 `json-file`，单文件 10MB × 3。
