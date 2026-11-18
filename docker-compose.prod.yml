@@ -14,14 +14,14 @@ x-server-env: &server-env
   ENV: production
   TZ: ${TZ:-Asia/Shanghai}
   APP_SECRET_KEY: ${APP_SECRET_KEY}
-  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://todo.virtheart.com}
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://hostbox.virtheart.com}
   DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
   REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
   MEILI_URL: http://meilisearch:7700
   MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
   RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/${RABBITMQ_VHOST}
-  TRUSTED_HOSTS: ${TRUSTED_HOSTS:-["todo.virtheart.com","localhost","127.0.0.1"]}
-  CORS_ORIGINS: ${CORS_ORIGINS:-["https://todo.virtheart.com"]}
+  TRUSTED_HOSTS: ${TRUSTED_HOSTS:-["hostbox.virtheart.com","localhost","127.0.0.1"]}
+  CORS_ORIGINS: ${CORS_ORIGINS:-["https://hostbox.virtheart.com"]}
 
 services:
   postgres:
