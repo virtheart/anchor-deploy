@@ -7,7 +7,7 @@ x-default-logging: &default-logging
     max-file: "3"
 
 x-server-image: &server-image
-  image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-server:${HOSTBOX_TAG:-0.0.1}
+  image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-server:${HOSTBOX_TAG:-0.0.2}
   logging: *default-logging
 
 x-server-env: &server-env
@@ -22,6 +22,7 @@ x-server-env: &server-env
   RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/${RABBITMQ_VHOST}
   TRUSTED_HOSTS: ${TRUSTED_HOSTS:-["hostbox.virtheart.com","localhost","127.0.0.1"]}
   CORS_ORIGINS: ${CORS_ORIGINS:-["https://hostbox.virtheart.com"]}
+  OPS_BACKUP_DIR: /backups
 
 services:
   postgres:
@@ -120,6 +121,8 @@ services:
     container_name: hostbox-server
     restart: unless-stopped
     environment: *server-env
+    volumes:
+      - backups:/backups
     ports:
       - "127.0.0.1:${SERVER_PORT:-8000}:8000"
     depends_on:
@@ -176,3 +179,5 @@ volumes:
     name: hostbox_meilidata
   rabbitdata:
     name: hostbox_rabbitdata
+  backups:
+    name: hostbox_backups

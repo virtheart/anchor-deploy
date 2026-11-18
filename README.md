@@ -63,3 +63,17 @@ tail -f ~/Library/Logs/anchor-worker.log
 - `com.anchor.worker`：`python -m app.worker`，消费 RabbitMQ `anchor.jobs` 并维护 Meilisearch 索引；启动时自动建索引并在索引为空而库中有数据时全量重建。
 - `com.anchor.backup`：每天 03:30 执行 `ops/backup.sh`，`pg_dump` 到 `backups/`（保留 14 天），并在 API 日志超过 20MB 时轮转。
 - 容器日志使用 `json-file`，单文件 10MB × 3。
+
+## 生产备份（docker-compose.prod.yml）
+
+生产 API 镜像自带与 PostgreSQL 18 匹配的 `pg_dump`，备份写入 `hostbox_backups` 卷（容器内 `/backups`），后台「搜索与运维」页可以看到备份列表并手动执行。
+
+宿主机每天 03:30 触发一次（`crontab -e`）：
+
+```bash
+30 3 * * * cd /opt/hostbox && docker compose exec -T server python -m app.cli backup >> /var/log/hostbox-backup.log 2>&1
+```
+
+- 备份文件命名 `anchor-YYYYmmdd-HHMMSS.dump`，自动保留 14 天。
+- 导出到宿主机：`docker compose cp server:/backups ./backups-$(date +%F)`。
+- 恢复：`docker compose exec -T postgres pg_restore -U hostbox -d hostbox --clean --if-exists < anchor-xxx.dump`（先停 server/worker）。
