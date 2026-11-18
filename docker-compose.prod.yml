@@ -1,0 +1,178 @@
+name: hostbox
+
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-server-image: &server-image
+  image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-server:${HOSTBOX_TAG:-0.0.1}
+  logging: *default-logging
+
+x-server-env: &server-env
+  ENV: production
+  TZ: ${TZ:-Asia/Shanghai}
+  APP_SECRET_KEY: ${APP_SECRET_KEY}
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://todo.virtheart.com}
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+  REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+  MEILI_URL: http://meilisearch:7700
+  MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+  RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/${RABBITMQ_VHOST}
+  TRUSTED_HOSTS: ${TRUSTED_HOSTS:-["todo.virtheart.com","localhost","127.0.0.1"]}
+  CORS_ORIGINS: ${CORS_ORIGINS:-["https://todo.virtheart.com"]}
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: hostbox-postgres
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: ${TZ:-Asia/Shanghai}
+      PGTZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:8.8.4-alpine
+    container_name: hostbox-redis
+    restart: unless-stopped
+    logging: *default-logging
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.57.0
+    container_name: hostbox-meilisearch
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_NO_ANALYTICS: "true"
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - meilidata:/meili_data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:7700/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  rabbitmq:
+    image: rabbitmq:4.4.0-management-alpine
+    container_name: hostbox-rabbitmq
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  # 一次性任务：每次发布先迁移，成功后才启动 API。
+  migrate:
+    <<: *server-image
+    container_name: hostbox-migrate
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    environment: *server-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  server:
+    <<: *server-image
+    container_name: hostbox-server
+    restart: unless-stopped
+    environment: *server-env
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  worker:
+    <<: *server-image
+    container_name: hostbox-worker
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    # 镜像自带的 /api/health 探针只适用于 API 进程，worker 不监听端口。
+    healthcheck:
+      disable: true
+    environment: *server-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  ui:
+    image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-ui:${HOSTBOX_TAG:-0.0.1}
+    container_name: hostbox-ui
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "127.0.0.1:${UI_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  pgdata:
+    name: hostbox_pgdata
+  redisdata:
+    name: hostbox_redisdata
+  meilidata:
+    name: hostbox_meilidata
+  rabbitdata:
+    name: hostbox_rabbitdata
