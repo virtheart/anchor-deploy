@@ -19,6 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.5 | 2026-11-19 13:15 | hostbox-server | `sha256:5de627e1d3132e416f96ccd334d970144a9e6ec820c83126ceb117adbb0895ee` | 互联登录接口、后台身份解绑 |
+| 0.0.5 | 2026-11-19 13:16 | hostbox-ui | `sha256:12d04311b5cc3f7ec7e7d76d49d65058d8338e13bf659130b93d7946313c2e9c` | 后台用户详情「互联登录」卡片与解绑 |
 | 0.0.4 | 2026-11-19 12:40 | hostbox-server | `sha256:47a7c7acebe8392ca5d6a43eee0271ef9489fd2c8fc14a16064f7d54328852de` | 微信开放平台登录全链路、助手接口改进 |
 | 0.0.4 | 2026-11-19 12:40 | hostbox-ui | `sha256:180a1b200fac8217881dcf06e18a478879c15b45a42b54eedf24e688a6d13493` | 后台微信配置页、条款/隐私页改版 |
 | 0.0.3 | 2026-11-18 21:56 | hostbox-server | `sha256:7e78c8e904dbc70cd8c1f0ee9cdd38164b826b58031cb8108b20bf14303cbb2d` | 容器内 `pg_dump` 备份、`app.cli backup` |
@@ -31,9 +33,24 @@
 时间取自镜像构建时间（`docker image inspect`），完整 digest 以远端为准，可随时复查：
 
 ```bash
-docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.4
-docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.4
+docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
+docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.5 明细
+
+- **后端 `hostbox-server:0.0.5`**
+  - digest `sha256:5de627e1d3132e416f96ccd334d970144a9e6ec820c83126ceb117adbb0895ee`（index），amd64 子 manifest `sha256:51a0d803520f47245d6d3c696d2de8088313857e61e6bfe80d6c43df5aa8a742`
+  - 新增 `app/api/app_identities.py`：`GET /api/app/account/identities`、`POST /api/app/account/identities/{provider}/bind`、`DELETE /api/app/account/identities/{provider}`
+  - 后台 `GET /api/admin/app-users/{id}` 返回 `identities` / `can_unbind_identity`，新增 `DELETE /api/admin/app-users/{id}/identities/{provider}`（审计 `app_user.identity.unbound`）
+  - 新增 `app/services/oauth_profile.py`，登录建号与 App 绑定共用昵称/头像提取
+  - 无数据库迁移，`app_user_identities` 表沿用 0.0.4 的迁移
+  - 基于 `anchor-server@54edb44`
+- **前端 `hostbox-ui:0.0.5`**
+  - digest `sha256:12d04311b5cc3f7ec7e7d76d49d65058d8338e13bf659130b93d7946313c2e9c`（index），amd64 子 manifest `sha256:1a5810b6bbcfdaf2d344ebc4cbbb07cfc1d9ddd7f41f87868a1f472f0f2c694c`
+  - 用户详情页新增「互联登录」卡片，可查看绑定状态并直接解绑
+  - 基于 `anchor-ui@6ac2a86`
+- App 端（Flutter）不走 SWR，本次未包含；App 侧「安全中心 → 互联登录」需配合本版本后端才能看到真实数据。
 
 ### 0.0.4 明细
 
@@ -58,11 +75,11 @@ docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/host
 ```bash
 cd anchor-server
 docker build --platform linux/amd64 \
-  -t swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.4 --load .
+  -t swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5 --load .
 
 cd ../anchor-ui
 docker build --platform linux/amd64 \
-  -t swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.4 --load .
+  -t swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5 --load .
 ```
 
 2. 登录并推送：
@@ -71,20 +88,20 @@ docker build --platform linux/amd64 \
 # 凭据只放在本机 shell 环境（~/.zshrc）或 CI Secret，不要写进仓库
 echo "$SWR_PASSWORD" | docker login swr.cn-north-4.myhuaweicloud.com -u "$SWR_USER" --password-stdin
 
-docker push swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.4
-docker push swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.4
+docker push swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
+docker push swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
 
 3. 核验远端 manifest 为 `linux/amd64`：
 
 ```bash
-docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.4 | head -20
+docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5 | head -20
 ```
 
 输出里应能看到 `Platform: linux/amd64`。另有 `unknown/unknown` 一条是 buildx 附带
 的 provenance 证明，属正常现象，不影响拉取。
 
-4. 改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.4`，然后：
+4. 改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.5`，然后：
 
 ```bash
 cd /opt/hostbox
@@ -107,4 +124,5 @@ docker compose -f docker-compose.prod.yml ps
 
 | 时间 | 版本 | 操作人 | 结果 / 备注 |
 |---|---|---|---|
+| 2026-11-19 13:16 +08 | 0.0.5 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；冒烟通过（UI `/` 与 `/virtheart/login` 均 200；server OpenAPI 127 条路径，含 4 个 `identities` 接口）；服务器尚未切换 tag |
 | 2026-11-19 12:40 +08 | 0.0.4 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；容器冒烟通过（UI `/` 与 `/virtheart/login` 均 200，server OpenAPI 123 条路径含 5 个 `wechat` 接口）；服务器尚未切换 tag |
