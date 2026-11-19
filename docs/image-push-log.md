@@ -48,7 +48,8 @@ docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/host
   - `app/api/admin/membership.py`、`app/api/app_membership.py` 人工开通/兑换码开通统一走 `notify_membership_activated` 并 `push_account`
   - `app/api/app_password.py` 找回密码区分「账号不存在」「未绑定手机」「未绑定邮箱」三种提示
   - 后台 `POST /api/admin/settings/sms/test` 支持 `template` 参数，按模板自动填样例变量
-  - 无数据库迁移（模板存在 `app_settings`）
+  - **含 1 个数据库迁移**：`a3f1c7d9e2b4` 重建 `notifications.ck_notifications_kind`，允许 `kind='membership'`（后台开通会员要在通知中心留痕）。0.0.5 里没有这个迁移，`up -d` 时 `migrate` 会先执行它
+  - 短信模板本身存在 `app_settings`（JSONB），不需要迁移
   - 基于 `anchor-server@b46bb6b`
 - **前端 `hostbox-ui:0.0.6`**
   - digest `sha256:6978d89d27f712ab563055237533ace352499e5c700389879b5309e8698450bb`（index），amd64 子 manifest `sha256:30786e559e62df7fd0182b98bea8254c18042978bcc81de26c4434623a6960ff`
@@ -143,6 +144,6 @@ docker compose -f docker-compose.prod.yml ps
 
 | 时间 | 版本 | 操作人 | 结果 / 备注 |
 |---|---|---|---|
-| 2026-11-19 14:45 +08 | 0.0.6 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；容器冒烟通过（UI `/`、`/virtheart/login`、`/virtheart/settings/sms` 均 200；server OpenAPI 127 条路径，`SmsTestRequest` 含 `template`、`SmsSettingsView` 含 `templates`）；无数据库迁移；服务器尚未切换 tag |
+| 2026-11-19 14:45 +08 | 0.0.6 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；容器冒烟通过（UI `/`、`/virtheart/login`、`/virtheart/settings/sms` 均 200；server OpenAPI 127 条路径，`SmsTestRequest` 含 `template`、`SmsSettingsView` 含 `templates`）；**含迁移 `a3f1c7d9e2b4`（notifications.kind 加 membership），`up -d` 后需确认 `docker compose logs migrate` 无报错**；服务器尚未切换 tag |
 | 2026-11-19 13:16 +08 | 0.0.5 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；冒烟通过（UI `/` 与 `/virtheart/login` 均 200；server OpenAPI 127 条路径，含 4 个 `identities` 接口）；服务器尚未切换 tag |
 | 2026-11-19 12:40 +08 | 0.0.4 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；容器冒烟通过（UI `/` 与 `/virtheart/login` 均 200，server OpenAPI 123 条路径含 5 个 `wechat` 接口）；服务器尚未切换 tag |
