@@ -7,7 +7,7 @@ x-default-logging: &default-logging
     max-file: "3"
 
 x-server-image: &server-image
-  image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-server:${HOSTBOX_TAG:-0.0.2}
+  image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-server:${HOSTBOX_TAG:-0.0.4}
   logging: *default-logging
 
 x-server-env: &server-env
@@ -155,7 +155,7 @@ services:
         condition: service_healthy
 
   ui:
-    image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-ui:${HOSTBOX_TAG:-0.0.1}
+    image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-ui:${HOSTBOX_TAG:-0.0.4}
     container_name: hostbox-ui
     restart: unless-stopped
     logging: *default-logging

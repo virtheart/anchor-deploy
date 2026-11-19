@@ -77,3 +77,12 @@ tail -f ~/Library/Logs/anchor-worker.log
 - 备份文件命名 `anchor-YYYYmmdd-HHMMSS.dump`，自动保留 14 天。
 - 导出到宿主机：`docker compose cp server:/backups ./backups-$(date +%F)`。
 - 恢复：`docker compose exec -T postgres pg_restore -U hostbox -d hostbox --clean --if-exists < anchor-xxx.dump`（先停 server/worker）。
+
+## 镜像发布
+
+生产镜像推送到华为云 SWR：`swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-{server,ui}`，
+版本由 `HOSTBOX_TAG` 统一控制。
+
+- **推送记录（含各版本 digest、复现命令、注意事项）：[`docs/image-push-log.md`](docs/image-push-log.md)**
+- 每次发版先在记录里加一行，再改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG`，最后 `pull && up -d`。
+- 本机是 Apple Silicon，构建时必须带 `--platform linux/amd64`。

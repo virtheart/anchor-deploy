@@ -1,0 +1,110 @@
+# 镜像推送记录（华为云 SWR）
+
+本文件记录 HostBox 生产镜像的每一次推送。发版前先在这里加一行，再改 `HOSTBOX_TAG`。
+
+## 仓库信息
+
+| 项 | 值 |
+|---|---|
+| Registry | `swr.cn-north-4.myhuaweicloud.com` |
+| 命名空间 | `virtheart` |
+| 后端镜像 | `virtheart/hostbox-server` |
+| 前端镜像 | `virtheart/hostbox-ui` |
+| 目标平台 | `linux/amd64`（服务器为 x86_64） |
+| 标签规则 | 与 `HOSTBOX_TAG` 完全一致，从 `0.0.1` 递增；`server` / `ui` 共用同一个版本号 |
+
+> 本机是 Apple Silicon，`docker build` 必须显式带 `--platform linux/amd64`，否则构建出 arm64 镜像，服务器 pull 下来会 `exec format error`。
+
+## 历史记录
+
+| 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
+|---|---|---|---|---|
+| 0.0.4 | 2026-11-19 12:40 | hostbox-server | `sha256:47a7c7acebe8392ca5d6a43eee0271ef9489fd2c8fc14a16064f7d54328852de` | 微信开放平台登录全链路、助手接口改进 |
+| 0.0.4 | 2026-11-19 12:40 | hostbox-ui | `sha256:180a1b200fac8217881dcf06e18a478879c15b45a42b54eedf24e688a6d13493` | 后台微信配置页、条款/隐私页改版 |
+| 0.0.3 | 2026-11-18 21:56 | hostbox-server | `sha256:7e78c8e904dbc70cd8c1f0ee9cdd38164b826b58031cb8108b20bf14303cbb2d` | 容器内 `pg_dump` 备份、`app.cli backup` |
+| 0.0.3 | 2026-11-18 22:01 | hostbox-ui | `sha256:d5d03e8c6873871f38ef9b95fed7ecb75b7eb9abe2becb59c0a0aab75c40fec2` | 同上版本的 UI 侧 |
+| 0.0.2 | 2026-11-18 16:55 | hostbox-server | `sha256:49efe163edefd7ddf99a2ec2716480a3c089e93b94acabeebfd97fda1c978c8d` | 生产域名切到 `hostbox.virtheart.com` |
+| 0.0.2 | 2026-11-18 16:55 | hostbox-ui | `sha256:e166a208346a17066fdcf3f408a037a23435a2bbadfe4e57487ac23acd249db6` | 同上版本的 UI 侧 |
+| 0.0.1 | 2026-11-18 15:33 | hostbox-server | `sha256:f92da931a57e3f952dfcf14a3e415defaed17ca52add1ccfc23ea7d610f2a5aa` | 首个生产镜像（API + worker） |
+| 0.0.1 | 2026-11-18 15:40 | hostbox-ui | `sha256:a343d45751a99c727876afecd62180fff3e2b4c723e4f20d1d01cd53e9248c4a` | 首个后台镜像 |
+
+时间取自镜像构建时间（`docker image inspect`），完整 digest 以远端为准，可随时复查：
+
+```bash
+docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.4
+docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.4
+```
+
+### 0.0.4 明细
+
+- **后端 `hostbox-server:0.0.4`**
+  - digest `sha256:47a7c7acebe8392ca5d6a43eee0271ef9489fd2c8fc14a16064f7d54328852de`（index），amd64 子 manifest `sha256:08d8ccbc59fcc956964dce983fbb1707a65ab4393a750ffc87bad5917f97fedf`
+  - 新增 `app/services/wechat_settings.py`、`app/services/wechat_oauth.py`、`app/api/admin/wechat_settings.py`
+  - `/api/auth/oauth/wechat/{config,login,register,bind}`，`/api/auth/oauth/providers` 返回真实 `wechat` 状态
+  - `/api/admin/settings/wechat` GET/PUT（AppSecret 加密存储，不回显）
+  - 助手会话接口 `app/api/app_assistant.py` / `app/services/assistant.py` 调整
+  - 基于 `anchor-server@58b62f5` + 未提交的微信登录改动
+- **前端 `hostbox-ui:0.0.4`**
+  - digest `sha256:180a1b200fac8217881dcf06e18a478879c15b45a42b54eedf24e688a6d13493`（index），amd64 子 manifest `sha256:c70de9f2d024deef4cb864167f159ec197ee95d728102387191de75ce2f39aaa`
+  - 后台「登录与第三方 → 微信」由占位改为可配置表单
+  - 服务条款、隐私政策页面改版（`app/terms`、`lib/legal.ts`）
+  - 基于 `anchor-ui@b7a764d` + 未提交改动
+- App 端（Flutter）不走 SWR，本次未包含。
+
+## 发布步骤
+
+1. 构建（两个仓库分别执行，务必 `--platform linux/amd64`）：
+
+```bash
+cd anchor-server
+docker build --platform linux/amd64 \
+  -t swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.4 --load .
+
+cd ../anchor-ui
+docker build --platform linux/amd64 \
+  -t swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.4 --load .
+```
+
+2. 登录并推送：
+
+```bash
+# 凭据只放在本机 shell 环境（~/.zshrc）或 CI Secret，不要写进仓库
+echo "$SWR_PASSWORD" | docker login swr.cn-north-4.myhuaweicloud.com -u "$SWR_USER" --password-stdin
+
+docker push swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.4
+docker push swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.4
+```
+
+3. 核验远端 manifest 为 `linux/amd64`：
+
+```bash
+docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.4 | head -20
+```
+
+输出里应能看到 `Platform: linux/amd64`。另有 `unknown/unknown` 一条是 buildx 附带
+的 provenance 证明，属正常现象，不影响拉取。
+
+4. 改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.4`，然后：
+
+```bash
+cd /opt/hostbox
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d   # migrate 先跑，成功后 server/worker/ui 才起
+docker compose -f docker-compose.prod.yml ps
+```
+
+5. 在下方「发布记录」追加一行（含实际时间与结果）。
+
+## 注意事项
+
+- **标签不可变**：已推送的 `0.0.x` 不要再覆盖推同一个 tag，方便回滚和定位线上版本。
+- **pull 有同步延迟**：新 tag 刚推完立即 `pull` 偶发 `manifest unknown`，等 1–2 分钟重试即可。
+- **顺序**：先 `pull` 再 `up -d`；`migrate` 失败会挡住后面所有服务启动，务必看 `docker compose logs migrate`。
+- **回滚**：把 `HOSTBOX_TAG` 改回上一版再 `pull && up -d`，数据库迁移不自动回退，涉及破坏性迁移时要单独处理。
+- **架构**：只在 arm64 机器上顺手 `docker build` 而不带 `--platform`，会推坏镜像；推完一定按第 3 步核验。
+
+## 发布记录
+
+| 时间 | 版本 | 操作人 | 结果 / 备注 |
+|---|---|---|---|
+| 2026-11-19 12:40 +08 | 0.0.4 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；容器冒烟通过（UI `/` 与 `/virtheart/login` 均 200，server OpenAPI 123 条路径含 5 个 `wechat` 接口）；服务器尚未切换 tag |
