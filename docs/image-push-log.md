@@ -19,6 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.27 | 2026-11-23 21:28 | hostbox-server | `sha256:6227e0c7c6c55e7aa1749c5730782d65e44f683d31b6494a481685d53e440eef` | 头像接口支持 `?v=legacy` 回看版本化之前的老头像；带合法版本号时允许在生效前取图，修复首次上传审核中后台看不到待审图；迁移无变化（仍为 `f7c2a9d4e6b8`）；审核 / 头像 31 项测试通过；本次只推镜像，服务器尚未切换 tag |
+| 0.0.27 | 2026-11-23 21:28 | hostbox-ui | `sha256:572024570c3537e992473b787cd784e2e236760db7ee1866cf3b22a05ecde91e` | 内容审核详情左右图固定取审核单快照，已落定记录展示「审核前 / 审核后」，修复通过后两边变成同一张头像；与 server 0.0.27 配套 |
 | 0.0.26 | 2026-11-23 19:21 | hostbox-server | `sha256:74c00dc1149f0ef52c33c91844837bf5f76c5bed29fd8454f6097c0c99554ffd` | 会话设备名按市场机型展示：内置 Google Play 设备清单（`app/data/device_models.json`），`Xiaomi 25019PNF3C` 显示为「小米15 Ultra」，只在展示层转换、不回写库；迁移无变化（仍为 `f7c2a9d4e6b8`）；设备相关 15 项测试通过；与 App 1.5.2（读 `ro.product.marketname`）配套；本次只推镜像，服务器尚未切换 tag |
 | 0.0.26 | 2026-11-23 19:21 | hostbox-ui | `sha256:136303fa9e7c3c93ad530f7dd6a4ad015d115344a7c9010852becd1d1a83676e` | 前端无改动，内容与 0.0.25 一致；为统一 `HOSTBOX_TAG` 重打 tag |
 | 0.0.25 | 2026-11-23 18:52 | hostbox-server | `sha256:0f9f1214c5d1df56f00b861377c259981142a4dcbebad30f17fb2768a99b304b` | 人工审核超时提醒走 RabbitMQ 排队：进入人工 15 分钟提醒审核权限账号、30 分钟升级 admin（无 admin 退 superadmin），阈值后台可配；计时与去重落库；**含迁移 `f7c2a9d4e6b8`（manual_entered_at + moderation_reminders）**；补齐设置读取接口遗漏的提醒字段；380 项测试通过；本次只推镜像，服务器尚未切换 tag |
@@ -75,6 +77,21 @@
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.27 明细
+
+- **后端 `hostbox-server:0.0.27`**
+  - digest（index）`sha256:6227e0c7c6c55e7aa1749c5730782d65e44f683d31b6494a481685d53e440eef`，远端 manifest 已确认 `linux/amd64`
+  - 镜像内 `alembic heads` 仍为 `f7c2a9d4e6b8 (head)`，**本版没有迁移**
+  - 头像读取支持 `?v=legacy`，回看版本化之前的固定 key，用于后台审核详情展示「审核前」头像
+  - 带合法 32 位版本号时，即使用户当前还没有生效头像也允许取图，修复首次上传头像、审核中后台看不到待审图的问题
+  - 验证：`tests/test_app_avatar.py` 与 `tests/test_moderation.py` 31 项通过；新增「审核前老人像在通过后仍可读」「首次上传待审版本可预览」2 项；ruff 通过
+- **前端 `hostbox-ui:0.0.27`**
+  - digest（index）`sha256:572024570c3537e992473b787cd784e2e236760db7ee1866cf3b22a05ecde91e`，远端 manifest 已确认 `linux/amd64`
+  - 内容审核详情左右图不再读实时头像：左图固定取 `baseline` 版本、右图取 `payload` 待审版本，审核通过后仍保持「审核前 / 审核后」两张快照
+  - 已落定记录的标签由「当前 / 待审」改为「审核前 / 审核后」
+  - 验证：`tsc --noEmit` 通过；该页仅剩原有的 `set-state-in-effect` ESLint 报错，与本次无关
+- **升级方式（待执行）**：改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.27`，然后 `pull && up -d`；本版无迁移。**本次只推镜像，服务器仍为 0.0.25。**
 
 ### 0.0.26 明细
 
