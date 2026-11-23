@@ -19,6 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.18 | 2026-11-23 15:27 | hostbox-server | `sha256:a5b60d531448b93e5775ced6205da37c2820674c03ab30c33d5e0d5ae454fce2` | 第三方昵称入默认名、支付宝 `alipay.user.info.share`、注册 IP 记录；**含迁移 `a9f3c7e1d5b2`**，与 App 1.5.1 配套 |
+| 0.0.18 | 2026-11-23 15:28 | hostbox-ui | `sha256:ca14ea8bd45792cfb00b0398e3636cf888994e08c9918b755746322da89c6eb9` | 后台用户列表/详情新增「注册 IP」；与 server 0.0.18 配套，HOSTBOX_TAG 可统一切 0.0.18 |
 | 0.0.17 | 2026-11-23 15:01 | hostbox-server | `sha256:81f6f880c3ad9de09fb44bc512d27dc961ece4e33ef7c98538b1294b1c96a264` | 跨天区间任务、提醒额度按自然日、默认列表含被指派任务；**含迁移 `f2a5c8d1b7e3`** |
 | 0.0.17 | 2026-11-23 15:05 | hostbox-ui | `sha256:cd91665076e13871b854767eaacee4fa62be15a9836f99e980e2e604c4a2df48` | 免费权益页/定价页同步按日额度口径；与 server 0.0.17 配套，HOSTBOX_TAG 可统一切 0.0.17 |
 | 0.0.16 | 2026-11-20 18:20 | hostbox-server | `sha256:cebd8146cac44c4e67724ec5555a6cabf461b9a95a2cf421cb1eaa10a6a87906` | 安装包下载改为 302 预签名直链，内网 endpoint 自动回退中转 |
