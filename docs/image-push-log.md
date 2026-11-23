@@ -19,6 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.21 | 2026-11-23 16:54 | hostbox-server | `sha256:366e23be2bcfa6e1cb65bb04d305014d5084a2eebdb3663c5d70fcd423b1d124` | 阿里云调用改官方 SDK `alibabacloud_green20220302`（3.6.10）+ `*_async`；命中标签兼容 `Result`/`Results`；迁移无变化（仍为 `c3f8a1d6e2b4`） |
+| 0.0.21 | 2026-11-23 16:54 | hostbox-ui | `sha256:0b7da470596f7c07888bbde430da6c537e05d9faacb566ef4e345ab07e9a8142` | 与 0.0.20 内容一致（同一 manifest），仅为统一 `HOSTBOX_TAG` 重打 tag |
 | 0.0.20 | 2026-11-23 16:45 | hostbox-server | `sha256:520a0517b239d70227b1cfd5ab47095b4200765185c798cd5b55fdcbb111c5e2` | 昵称/头像三阶段审核（本地词库 → 阿里云多模态 → 人工）、审核成本台账、月度限额、`moderator` 角色；**含迁移 `b7d4e2f9a1c3` + `c3f8a1d6e2b4`** |
 | 0.0.20 | 2026-11-23 16:46 | hostbox-ui | `sha256:0b7da470596f7c07888bbde430da6c537e05d9faacb566ef4e345ab07e9a8142` | 后台新增「内容审核」四页（队列 / 成本看板 / 词库 / 设置）+ 侧边栏入口；与 server 0.0.20 配套 |
 | 0.0.18 | 2026-11-23 15:27 | hostbox-server | `sha256:a5b60d531448b93e5775ced6205da37c2820674c03ab30c33d5e0d5ae454fce2` | 第三方昵称入默认名、支付宝 `alipay.user.info.share`、注册 IP 记录；**含迁移 `a9f3c7e1d5b2`**，与 App 1.5.1 配套 |
@@ -63,6 +65,19 @@
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.21 明细
+
+- **后端 `hostbox-server:0.0.21`**
+  - digest（index）`sha256:366e23be2bcfa6e1cb65bb04d305014d5084a2eebdb3663c5d70fcd423b1d124`，远端 manifest 已确认 `linux/amd64`
+  - 阿里云内容安全改用官方 Python SDK `alibabacloud_green20220302`，签名 / Body / 超时全部由 SDK 负责，删除自实现的 ACS3-HMAC-SHA256（约 60 行）
+  - 调用 `multimodal_async_moderation_async` / `describe_multimodal_moderation_result_async`，不会阻塞事件循环
+  - 响应统一 `body.to_map()` 后按原始 JSON 结构解析；命中标签同时兼容 `MainData.Result`（文档写法）与 `MainData.Results`（SDK 实际输出）
+  - SDK 抛错统一转 `AliyunModerationError(retryable=True)`，保持 fail-closed 行为不变
+  - **无新增迁移**，`alembic heads` 仍为 `c3f8a1d6e2b4`；后端 346 项测试通过
+- **前端 `hostbox-ui:0.0.21`**
+  - 与 `hostbox-ui:0.0.20` 同一个 manifest（digest 相同），只是为了 `HOSTBOX_TAG` 能统一到 0.0.21 重打tag，页面内容不变。
+- **升级方式**：`HOSTBOX_TAG=0.0.21` → `pull && up -d`。若已部署 0.0.20，本次只需重启 server/worker，UI 可不动。
 
 ### 0.0.20 明细
 
