@@ -19,6 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.25 | 2026-11-23 18:52 | hostbox-server | `sha256:0f9f1214c5d1df56f00b861377c259981142a4dcbebad30f17fb2768a99b304b` | 人工审核超时提醒走 RabbitMQ 排队：进入人工 15 分钟提醒审核权限账号、30 分钟升级 admin（无 admin 退 superadmin），阈值后台可配；计时与去重落库；**含迁移 `f7c2a9d4e6b8`（manual_entered_at + moderation_reminders）**；补齐设置读取接口遗漏的提醒字段；380 项测试通过；本次只推镜像，服务器尚未切换 tag |
+| 0.0.25 | 2026-11-23 18:52 | hostbox-ui | `sha256:533428fcff638de4d9a8eb52e49c96ff8d7cc9f20de08eaa541a75f17f7b2b6c` | 审核设置页加入工超时提醒开关与阈值（首次 15 / 升级 30 分钟，可改）；与 server 0.0.25 配套 |
 | 0.0.24 | 2026-11-23 17:54 | hostbox-server | `sha256:96e1f0f754f4d1f685e2fdb6012f10e3037c9f66788eb2d5afe2eceadfc0cf8c` | 「当前焦点」AI 注解层（每条一句理由 + 0–2 条整体体检，只解释不改排序）；insights 达成口径改按当天焦点判定；**含迁移 `e7a3c1d5b9f2`（top3_annotations）**，与 App 1.5.2 配套 |
 | 0.0.24 | 2026-11-23 17:54 | hostbox-ui | `sha256:737fc49a0c85e9b5348a5fb36d91644d58173dbb883394bb3902940430a4cf41` | 前端无改动，内容与 0.0.23 一致；为统一 `HOSTBOX_TAG` 重打 tag |
 | 0.0.23 | 2026-11-23 17:21 | hostbox-server | `sha256:c090b6402bfc483d6a11eebc5462145af91ed932a2b7fc8f153b7dde259fec08` | 词库分类体系 + 批量导入 + 官方保留词内置；审核通过也发通知并推账号快照；随包带 Sensitive-lexicon 词表与导入脚本；**含迁移 `d4e9b2c7a8f1`（tasks.top3_on / top3_position，并行 Top3 任务）** |
@@ -71,6 +73,20 @@
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.25 明细
+
+- **后端 `hostbox-server:0.0.25`**
+  - digest（index）`sha256:0f9f1214c5d1df56f00b861377c259981142a4dcbebad30f17fb2768a99b304b`，远端 manifest 已确认 `linux/amd64`
+  - 镜像内 `alembic heads` 输出 `f7c2a9d4e6b8 (head)`
+  - 人工审核超时提醒：worker 每 10 秒扫描 `pending + manual` 且越过阈值的单，按收件人拆成 `moderation.reminder` 轻量 job 投递 RabbitMQ，worker prefetch=8 削峰；收件人在消费时回库解析，单子已判定则跳过
+  - 计时与去重在数据库：`content_reviews.manual_entered_at` + `moderation_reminders` 唯一约束；迁移会把存量 `pending + manual` 单的 `manual_entered_at` 用 `updated_at` 回填，部署后老单会按实际等待时长开始提醒
+  - 后台审核设置页的读取接口补齐 `manual_reminder_enabled` / `manual_reminder_reviewer_minutes` / `manual_reminder_escalation_minutes`，避免保存设置时把阈值重置为默认
+  - 380 项后端测试通过
+- **前端 `hostbox-ui:0.0.25`**
+  - digest（index）`sha256:533428fcff638de4d9a8eb52e49c96ff8d7cc9f20de08eaa541a75f17f7b2b6c`，远端 manifest 已确认 `linux/amd64`
+  - 审核设置页新增人工超时提醒开关、首次提醒分钟数、升级提醒分钟数
+- **升级方式（待执行）**：改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.25`，然后 `pull && up -d`；`docker compose logs migrate` 应出现 `f7c2a9d4e6b8`。**本次只推镜像，服务器仍为 0.0.24。**
 
 ### 0.0.24 明细
 
