@@ -19,6 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.23 | 2026-11-23 17:21 | hostbox-server | `sha256:c090b6402bfc483d6a11eebc5462145af91ed932a2b7fc8f153b7dde259fec08` | 词库分类体系 + 批量导入 + 官方保留词内置；审核通过也发通知并推账号快照；随包带 Sensitive-lexicon 词表与导入脚本；**含迁移 `d4e9b2c7a8f1`（tasks.top3_on / top3_position，并行 Top3 任务）** |
+| 0.0.23 | 2026-11-23 17:21 | hostbox-ui | `sha256:62c4afe4477f626de9039a87dd035e260f90b2b2eb88e5247af1f8e766c89629` | 词库页支持分类筛选（带计数）与「按分类导入词表」；试词结果分类中文显示 |
 | 0.0.22 | 2026-11-23 17:01 | hostbox-server | `sha256:00ca9f834bf544167b1f2c45f270dc49a471da004e3fe314fe13c3b78b388304` | 修复「测试连接」把 `parameter invalid(reqId)` 误报为鉴权失败；探测改用随机 UUID；单独识别服务未开通/欠费 |
 | 0.0.22 | 2026-11-23 17:01 | hostbox-ui | `sha256:0b7da470596f7c07888bbde430da6c537e05d9faacb566ef4e345ab07e9a8142` | 与 0.0.20 同一 manifest，仅为统一 `HOSTBOX_TAG` 重打 tag |
 | 0.0.21 | 2026-11-23 16:54 | hostbox-server | `sha256:366e23be2bcfa6e1cb65bb04d305014d5084a2eebdb3663c5d70fcd423b1d124` | 阿里云调用改官方 SDK `alibabacloud_green20220302`（3.6.10）+ `*_async`；命中标签兼容 `Result`/`Results`；迁移无变化（仍为 `c3f8a1d6e2b4`） |
@@ -67,6 +69,34 @@
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.23 明细
+
+- **后端 `hostbox-server:0.0.23`**
+  - digest（index）`sha256:c090b6402bfc483d6a11eebc5462145af91ed932a2b7fc8f153b7dde259fec08`，远端 manifest 已确认 `linux/amd64`
+  - 镜像内已确认：`data/sensitive-lexicon` 18 个词表（1.3 MB）+ `scripts/import_sensitive_lexicon.py`，`py_compile` 通过
+  - 词库分类体系：色情 / 涉政 / 违禁 / 暴恐 / 不良 / 广告 / 宗教 / 官方保留 / 辱骂攻击 / 自定义
+  - 批量导入：归一化后全表唯一 + 批内去重，丢弃单字、>64 字、抓不到主机的网址；脚本幂等
+  - 官方保留词 26 条（HostBox、VirtHeart、Anchor、官方客服……）随启动幂等同步，不需要手工导入；后台 `enabled=false` 不会被推翻
+  - 词条加载按「行数 + 最近更新时间」做进程内缓存，6 万词冷加载 ~440 ms、热加载 ~12 ms、单次匹配 4–6 ms
+  - 审核**通过**也发 `content_moderation` 通知，并 `push_account` 推账号快照（驳回同样推，用于清「审核中」标记）
+  - **含迁移 `d4e9b2c7a8f1`**（`tasks.top3_on` / `tasks.top3_position` + 索引 + 回填），来自并行的「三件事 Top3」需求；纯增量、可安全 upgrade
+  - **需手工跑一次词库导入**（见下），否则库里只有 26 条官方词
+- **前端 `hostbox-ui:0.0.23`**
+  - 词库列表新增分类筛选，下拉项自带各分类条数
+  - 新增「按分类导入词表」：上传 `.txt` 或粘贴，选分类 / 等级 / gap，返回读入 / 新增 / 重复 / 无效统计
+- **升级方式**：
+
+```bash
+cd /opt/hostbox
+sed -i 's/^HOSTBOX_TAG=.*/HOSTBOX_TAG=0.0.23/' .env.prod
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml logs migrate | tail -20   # 确认 d4e9b2c7a8f1 成功
+docker compose -f docker-compose.prod.yml exec server python scripts/import_sensitive_lexicon.py
+```
+
+  导入脚本输出每类「读入 / 新增 / 重复 / 无效」，最后一行是合计；重复执行不会产生重复数据。
 
 ### 0.0.22 明细
 
