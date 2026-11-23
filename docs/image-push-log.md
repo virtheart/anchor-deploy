@@ -19,6 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.20 | 2026-11-23 16:45 | hostbox-server | `sha256:520a0517b239d70227b1cfd5ab47095b4200765185c798cd5b55fdcbb111c5e2` | 昵称/头像三阶段审核（本地词库 → 阿里云多模态 → 人工）、审核成本台账、月度限额、`moderator` 角色；**含迁移 `b7d4e2f9a1c3` + `c3f8a1d6e2b4`** |
+| 0.0.20 | 2026-11-23 16:46 | hostbox-ui | `sha256:0b7da470596f7c07888bbde430da6c537e05d9faacb566ef4e345ab07e9a8142` | 后台新增「内容审核」四页（队列 / 成本看板 / 词库 / 设置）+ 侧边栏入口；与 server 0.0.20 配套 |
 | 0.0.18 | 2026-11-23 15:27 | hostbox-server | `sha256:a5b60d531448b93e5775ced6205da37c2820674c03ab30c33d5e0d5ae454fce2` | 第三方昵称入默认名、支付宝 `alipay.user.info.share`、注册 IP 记录；**含迁移 `a9f3c7e1d5b2`**，与 App 1.5.1 配套 |
 | 0.0.18 | 2026-11-23 15:28 | hostbox-ui | `sha256:ca14ea8bd45792cfb00b0398e3636cf888994e08c9918b755746322da89c6eb9` | 后台用户列表/详情新增「注册 IP」；与 server 0.0.18 配套，HOSTBOX_TAG 可统一切 0.0.18 |
 | 0.0.17 | 2026-11-23 15:01 | hostbox-server | `sha256:81f6f880c3ad9de09fb44bc512d27dc961ece4e33ef7c98538b1294b1c96a264` | 跨天区间任务、提醒额度按自然日、默认列表含被指派任务；**含迁移 `f2a5c8d1b7e3`** |
@@ -61,6 +63,28 @@
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.20 明细
+
+- **后端 `hostbox-server:0.0.20`**
+  - digest（index）`sha256:520a0517b239d70227b1cfd5ab47095b4200765185c798cd5b55fdcbb111c5e2`，远端 manifest 已确认 `linux/amd64`
+  - 昵称/头像改为**先审后生效**：提交后 `app_users` 不动，通过才切 `display_name` / `avatar_version`；pending 期间对外始终是旧值
+  - 三阶段串行、每段可独立关闭：① 本地词库（命中即拒，**不建单、不占额度、不花钱**）② 阿里云 `MultimodalAsyncModeration`（`profile_text_image_detection`，worker 每 10s 轮询 `DescribeMultimodalModerationResult`）③ 人工
+  - 成本台账 `moderation_calls`：按图片张数 + 字数计价，单价提交时快照，金额存整数微元；轮询记 `billed=false`
+  - 月度限额：头像默认 3 次、昵称不限，后台可改；按 UTC+8 自然月计，建单即计次（被拒也算），本地拦截不计次
+  - 预算保护 `degrade_manual`：超月预算自动降级为「阶段 1 + 人工」，在途单继续轮询，次月 1 日自动解除
+  - 失败一律 fail-closed：AK 未配 / 超时 / 超预算 / 配图取不到 → 转人工；人工也关则按不通过并通知用户
+  - 新增 `admin_users.role` 的 `moderator`（审核员，不能改配置与词库）
+  - **含两个迁移：`b7d4e2f9a1c3_content_moderation.py`（新建 `content_reviews` / `moderation_calls` / `moderation_keywords` / `moderation_allowlist` 四表、`app_users.avatar_version` 与 `display_name_updated_at`、角色约束加 `moderator`）与 `c3f8a1d6e2b4_moderation_notification_kind.py`（`notifications.kind` 加 `content_moderation`）**，`up -d` 后确认 `docker compose logs migrate` 无报错；回滚镜像不会自动删表
+  - 头像对象键改为 `avatars/{uid}/{version}`，旧格式 `avatars/{uid}/avatar` 仍可读；**升级后首次加载老头像不受影响**
+  - 后端 343 项测试通过
+- **前端 `hostbox-ui:0.0.20`**
+  - 侧边栏新增「内容审核」，四个页面：审核队列（旧值/待审值并排、头像大图预览、拒绝必填理由）、成本看板（今日/本月/预算占比/30 天趋势/按用户聚合/失败明细）、词库与白名单（批量导入、启停、插字容忍、上线前试词）、审核设置（三阶段开关、阿里云 AK 与风险等级、计费单价、月度限额与预算降级）
+  - 与 server 0.0.20 配套，`HOSTBOX_TAG` 统一切到 0.0.20 后走完整 `pull && up -d`。
+- **部署后必做**：后台 →「内容审核 → 审核设置」填阿里云 AccessKey 并点「测试阿里云连接」。**未配置前所有提交直接转人工**（不报错，但不会走阿里云）。
+- **注意默认值**：人工审核（阶段 3）默认**开启**，上线首日所有改名/换头像都会进人工队列；只想 1+2 通过即生效的话，在设置页取消勾选阶段 3。
+- **词库当前为空**（本次未内置），阶段 1 暂时不拦截，建议先在「词库」页导入一批或在「试词」里验证后再上线。
+- **App 端**：老版本仍可用，但看不到「审核中」提示（改名会成功提交、昵称通过后才变）；审核中提示与本月剩余次数需要 App 侧更新后才显示。
 
 ### 0.0.17 明细
 
