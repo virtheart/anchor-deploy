@@ -19,6 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.26 | 2026-11-23 19:21 | hostbox-server | `sha256:74c00dc1149f0ef52c33c91844837bf5f76c5bed29fd8454f6097c0c99554ffd` | 会话设备名按市场机型展示：内置 Google Play 设备清单（`app/data/device_models.json`），`Xiaomi 25019PNF3C` 显示为「小米15 Ultra」，只在展示层转换、不回写库；迁移无变化（仍为 `f7c2a9d4e6b8`）；设备相关 15 项测试通过；与 App 1.5.2（读 `ro.product.marketname`）配套；本次只推镜像，服务器尚未切换 tag |
+| 0.0.26 | 2026-11-23 19:21 | hostbox-ui | `sha256:136303fa9e7c3c93ad530f7dd6a4ad015d115344a7c9010852becd1d1a83676e` | 前端无改动，内容与 0.0.25 一致；为统一 `HOSTBOX_TAG` 重打 tag |
 | 0.0.25 | 2026-11-23 18:52 | hostbox-server | `sha256:0f9f1214c5d1df56f00b861377c259981142a4dcbebad30f17fb2768a99b304b` | 人工审核超时提醒走 RabbitMQ 排队：进入人工 15 分钟提醒审核权限账号、30 分钟升级 admin（无 admin 退 superadmin），阈值后台可配；计时与去重落库；**含迁移 `f7c2a9d4e6b8`（manual_entered_at + moderation_reminders）**；补齐设置读取接口遗漏的提醒字段；380 项测试通过；本次只推镜像，服务器尚未切换 tag |
 | 0.0.25 | 2026-11-23 18:52 | hostbox-ui | `sha256:533428fcff638de4d9a8eb52e49c96ff8d7cc9f20de08eaa541a75f17f7b2b6c` | 审核设置页加入工超时提醒开关与阈值（首次 15 / 升级 30 分钟，可改）；与 server 0.0.25 配套 |
 | 0.0.24 | 2026-11-23 17:54 | hostbox-server | `sha256:96e1f0f754f4d1f685e2fdb6012f10e3037c9f66788eb2d5afe2eceadfc0cf8c` | 「当前焦点」AI 注解层（每条一句理由 + 0–2 条整体体检，只解释不改排序）；insights 达成口径改按当天焦点判定；**含迁移 `e7a3c1d5b9f2`（top3_annotations）**，与 App 1.5.2 配套 |
@@ -73,6 +75,19 @@
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.26 明细
+
+- **后端 `hostbox-server:0.0.26`**
+  - digest（index）`sha256:74c00dc1149f0ef52c33c91844837bf5f76c5bed29fd8454f6097c0c99554ffd`，远端 manifest 已确认 `linux/amd64`
+  - 镜像内 `alembic heads` 仍为 `f7c2a9d4e6b8 (head)`，**本版没有迁移**
+  - 设备名归一在展示层：`app/services/devices.py` 读 `app/data/device_models.json`（由 `scripts/build_device_models.py` 依据 Google Play 设备清单生成，约 1.0 MB）；品牌按中文展示（`小米15 Ultra`），查不到时原样返回；UA 属于浏览器 / 客户端标识时跳过，避免把 UA 当地址设备名
+  - 覆盖位置：App「登录设备」列表（`/account/sessions`）与后台用户详情的最近会话
+  - 验证：`docker run ... python -c 'display_device_name("Xiaomi 25019PNF3C")'` → `小米15 Ultra`；`tests/test_devices.py` + `tests/test_admin_ops.py` 15 项通过；ruff 通过
+- **前端 `hostbox-ui:0.0.26`**
+  - digest（index）`sha256:136303fa9e7c3c93ad530f7dd6a4ad015d115344a7c9010852becd1d1a83676e`，远端 manifest 已确认 `linux/amd64`
+  - 无代码改动，与 0.0.25 同一套构建产物，仅为统一 `HOSTBOX_TAG` 重打 tag
+- **升级方式（待执行）**：改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.26`，然后 `pull && up -d`；本版无迁移，不必等新的 alembic 版本号。**本次只推镜像，服务器仍为 0.0.25。**
 
 ### 0.0.25 明细
 
