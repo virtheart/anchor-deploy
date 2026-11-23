@@ -19,6 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.22 | 2026-11-23 17:01 | hostbox-server | `sha256:00ca9f834bf544167b1f2c45f270dc49a471da004e3fe314fe13c3b78b388304` | 修复「测试连接」把 `parameter invalid(reqId)` 误报为鉴权失败；探测改用随机 UUID；单独识别服务未开通/欠费 |
+| 0.0.22 | 2026-11-23 17:01 | hostbox-ui | `sha256:0b7da470596f7c07888bbde430da6c537e05d9faacb566ef4e345ab07e9a8142` | 与 0.0.20 同一 manifest，仅为统一 `HOSTBOX_TAG` 重打 tag |
 | 0.0.21 | 2026-11-23 16:54 | hostbox-server | `sha256:366e23be2bcfa6e1cb65bb04d305014d5084a2eebdb3663c5d70fcd423b1d124` | 阿里云调用改官方 SDK `alibabacloud_green20220302`（3.6.10）+ `*_async`；命中标签兼容 `Result`/`Results`；迁移无变化（仍为 `c3f8a1d6e2b4`） |
 | 0.0.21 | 2026-11-23 16:54 | hostbox-ui | `sha256:0b7da470596f7c07888bbde430da6c537e05d9faacb566ef4e345ab07e9a8142` | 与 0.0.20 内容一致（同一 manifest），仅为统一 `HOSTBOX_TAG` 重打 tag |
 | 0.0.20 | 2026-11-23 16:45 | hostbox-server | `sha256:520a0517b239d70227b1cfd5ab47095b4200765185c798cd5b55fdcbb111c5e2` | 昵称/头像三阶段审核（本地词库 → 阿里云多模态 → 人工）、审核成本台账、月度限额、`moderator` 角色；**含迁移 `b7d4e2f9a1c3` + `c3f8a1d6e2b4`** |
@@ -65,6 +67,18 @@
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.22 明细
+
+- **后端 `hostbox-server:0.0.22`**
+  - digest（index）`sha256:00ca9f834bf544167b1f2c45f270dc49a471da004e3fe314fe13c3b78b388304`，`linux/amd64`
+  - 「审核设置 → 测试阿里云连接」误报修复：探测用全零 ReqId 被阿里云判为非法参数，返回 `parameter invalid(reqId)`，旧实现按子串 `invalid` 归类成鉴权失败
+  - 探测 ReqId 改为随机 UUID；错误按「服务未开通 → 参数 → 鉴权」顺序分类
+  - 参数类错误现在返回正常并说明「服务端已校验签名，仅探测请求被拒」——这本身就是 AK 有效的证据
+  - `ServiceNotOpen` / 欠费单独提示，不再混成「检查 AccessKey」
+  - 无迁移，`alembic heads` 仍为 `c3f8a1d6e2b4`；后端 347 项测试通过
+- **前端 `hostbox-ui:0.0.22`**：与 0.0.20 同一 manifest，页面无变化。
+- **升级方式**：`HOSTBOX_TAG=0.0.22` → `pull && up -d server worker`；只修后端，无需改数据库。
 
 ### 0.0.21 明细
 
