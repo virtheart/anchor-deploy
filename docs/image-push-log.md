@@ -19,6 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.24 | 2026-11-23 17:54 | hostbox-server | `sha256:96e1f0f754f4d1f685e2fdb6012f10e3037c9f66788eb2d5afe2eceadfc0cf8c` | 「当前焦点」AI 注解层（每条一句理由 + 0–2 条整体体检，只解释不改排序）；insights 达成口径改按当天焦点判定；**含迁移 `e7a3c1d5b9f2`（top3_annotations）**，与 App 1.5.2 配套 |
+| 0.0.24 | 2026-11-23 17:54 | hostbox-ui | `sha256:737fc49a0c85e9b5348a5fb36d91644d58173dbb883394bb3902940430a4cf41` | 前端无改动，内容与 0.0.23 一致；为统一 `HOSTBOX_TAG` 重打 tag |
 | 0.0.23 | 2026-11-23 17:21 | hostbox-server | `sha256:c090b6402bfc483d6a11eebc5462145af91ed932a2b7fc8f153b7dde259fec08` | 词库分类体系 + 批量导入 + 官方保留词内置；审核通过也发通知并推账号快照；随包带 Sensitive-lexicon 词表与导入脚本；**含迁移 `d4e9b2c7a8f1`（tasks.top3_on / top3_position，并行 Top3 任务）** |
 | 0.0.23 | 2026-11-23 17:21 | hostbox-ui | `sha256:62c4afe4477f626de9039a87dd035e260f90b2b2eb88e5247af1f8e766c89629` | 词库页支持分类筛选（带计数）与「按分类导入词表」；试词结果分类中文显示 |
 | 0.0.22 | 2026-11-23 17:01 | hostbox-server | `sha256:00ca9f834bf544167b1f2c45f270dc49a471da004e3fe314fe13c3b78b388304` | 修复「测试连接」把 `parameter invalid(reqId)` 误报为鉴权失败；探测改用随机 UUID；单独识别服务未开通/欠费 |
@@ -69,6 +71,31 @@
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.24 明细
+
+- **后端 `hostbox-server:0.0.24`**
+  - digest（index）`sha256:96e1f0f754f4d1f685e2fdb6012f10e3037c9f66788eb2d5afe2eceadfc0cf8c`，远端 manifest 已确认 `linux/amd64`
+  - 镜像内已确认：`app/services/top3_annotations.py`、`app/models/top3_annotation.py`、迁移 `e7a3c1d5b9f2_top3_ai_annotations.py` 均在位，`py_compile` 通过
+  - 注解层只解释不排序：排序仍由本地分层规则算；模型只写「每条一句理由（≤40 字）」和「0–2 条整体体检」，后者覆盖「三件超出今天剩余时间 / 三件同类 / 有更该做的事被漏掉」
+  - 存储按天：`top3_annotations`（`app_user_id + day` 唯一，`reasons` 为 `{task_id: 文案}`）；**没有**往 `tasks` 加 `ai_reason` / `ai_flags`，避免换天入选覆盖旧理由
+  - 生成在响应之外（BackgroundTasks）：模型未配置 / 超时 / 输出不合规落 `skipped` / `failed`，当天不重试，避免反复计费；组成变了才作废重算，仅重排序不重算
+  - 开关 `TOP3_ANNOTATIONS_ENABLED` 默认开，关掉后不调模型、不写表
+  - 顺带修 `insights` 三件事达成判定（`63eff40`）：改按当天焦点任务完成情况统计，列表截断不再漏掉焦点
+  - **含迁移 `e7a3c1d5b9f2`**（新建 `top3_annotations` 表 + 索引），纯增量、可安全 upgrade
+- **前端 `hostbox-ui:0.0.24`**
+  - 无代码改动；与 0.0.23 同一套构建产物，仅为统一 `HOSTBOX_TAG` 重打 tag
+- **升级方式**：
+
+```bash
+cd /opt/hostbox
+sed -i 's/^HOSTBOX_TAG=.*/HOSTBOX_TAG=0.0.24/' .env.prod
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml logs migrate | tail -20   # 确认 e7a3c1d5b9f2 成功
+```
+
+  0.0.23 已跑过 `import_sensitive_lexicon.py`，本版**不需要重跑**（脚本幂等，重跑也只是全量判重）。
 
 ### 0.0.23 明细
 
