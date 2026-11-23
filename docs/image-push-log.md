@@ -19,7 +19,8 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
-| 0.0.17 | 2026-11-23 15:01 | hostbox-server | `sha256:81f6f880c3ad9de09fb44bc512d27dc961ece4e33ef7c98538b1294b1c96a264` | 跨天区间任务、提醒额度按自然日、默认列表含被指派任务；**含迁移 `f2a5c8d1b7e3`**；本次只推后端，ui 仍为 0.0.16 |
+| 0.0.17 | 2026-11-23 15:01 | hostbox-server | `sha256:81f6f880c3ad9de09fb44bc512d27dc961ece4e33ef7c98538b1294b1c96a264` | 跨天区间任务、提醒额度按自然日、默认列表含被指派任务；**含迁移 `f2a5c8d1b7e3`** |
+| 0.0.17 | 2026-11-23 15:05 | hostbox-ui | `sha256:cd91665076e13871b854767eaacee4fa62be15a9836f99e980e2e604c4a2df48` | 免费权益页/定价页同步按日额度口径；与 server 0.0.17 配套，HOSTBOX_TAG 可统一切 0.0.17 |
 | 0.0.16 | 2026-11-20 18:20 | hostbox-server | `sha256:cebd8146cac44c4e67724ec5555a6cabf461b9a95a2cf421cb1eaa10a6a87906` | 安装包下载改为 302 预签名直链，内网 endpoint 自动回退中转 |
 | 0.0.16 | 2026-11-20 18:20 | hostbox-ui | `sha256:87a8bda13059f8edd55af9b6d3dcc9fbecf30a6f14ea273319e378be5922dd7e` | 与 0.0.15 内容一致，仅统一发布 tag |
 | 0.0.15 | 2026-11-20 17:40 | hostbox-server | `sha256:463db137c8d6f1e7ecb9317df8afd406fd40d7ed5ba196e7ee84ac25c9990295` | 安装包改为浏览器预签名直传对象存储（presign / complete），complete 校验大小与 SHA256 |
@@ -70,25 +71,26 @@ docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/host
   - 验证码真机辅助脚本 `scripts/dev_login_code.py`
   - **含迁移 `f2a5c8d1b7e3_task_date_ranges.py`（`tasks.end_on`、`tasks.daily_reminder_time`）**：`up -d` 后务必确认 `docker compose logs migrate` 无报错；本次是非破坏性加列，回滚到 0.0.16 不会自动删列
   - 后端 311 项测试通过（新增按日额度逐日验证用例）
-- **前端 `hostbox-ui`**：本次未推 0.0.17，仍为 0.0.16。注意 `HOSTBOX_TAG` 同时控制 server 与 ui 的 tag，**不要直接把整套 `HOSTBOX_TAG` 改成 0.0.17 后 `pull && up -d`**，否则会因缺 `hostbox-ui:0.0.17` 失败；只部署后端的正确做法见下方「0.0.17 后端单独部署」。
+- **前端 `hostbox-ui:0.0.17`**
+  - 免费权益设置页与官网定价页同步按日额度口径：「每天 12 个任务提醒 / 不限每日提醒数量」、计数说明改为按用户时区逐日计算，不再出现旧的「3 个进行中提醒、不按自然日重置」。
+  - 与 server 0.0.17 配套，`HOSTBOX_TAG` 可统一切到 0.0.17，走完整 `pull && up -d`。
 - **App**：版本升至 `1.5.0+2026112301`，更新日志标题改为 `v1.5.0 · 2026-11-23`。
 
-#### 0.0.17 后端单独部署（ui 保持 0.0.16）
+#### 0.0.17 完整部署（server + ui）
 
-在服务器上给后端三项单独指定 tag，其余服务沿用现有版本：
+server / ui 均为 0.0.17，把 `.env.prod` 的 `HOSTBOX_TAG` 改成 0.0.17 后：
 
 ```bash
 cd /opt/hostbox
-export HOSTBOX_TAG=0.0.17          # 仅本次 shell 生效，不写进 .env.prod
-docker compose -f docker-compose.prod.yml pull migrate server worker
-docker compose -f docker-compose.prod.yml up -d migrate server worker
+# 编辑 .env.prod：HOSTBOX_TAG=0.0.17
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml logs migrate    # 确认迁移成功
 docker compose -f docker-compose.prod.yml ps
 # 验证：curl https://hostbox.virtheart.com/api/health
-# 确认不改动 ui：docker compose -f docker-compose.prod.yml ps ui 仍是 0.0.16
 ```
 
-若之后要让 server / ui 统一到 0.0.17（比如也需要本轮 ui 的按日额度文案），再单独补推 `hostbox-ui:0.0.17` 后把 `.env.prod` 的 `HOSTBOX_TAG` 改成 0.0.17 走完整 `pull && up -d`。
+若只想先上后端、ui 暂不更新，可只 pull/up `migrate server worker`，但 ui 的按日额度文案要等下次统一部署才生效。
 
 ### 0.0.16 明细
 
