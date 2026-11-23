@@ -68,15 +68,12 @@ tail -f ~/Library/Logs/anchor-worker.log
 
 生产 API 镜像自带与 PostgreSQL 18 匹配的 `pg_dump`，备份写入 `hostbox_backups` 卷（容器内 `/backups`），后台「搜索与运维」页可以看到备份列表并手动执行。
 
-宿主机每天 03:30 触发一次（`crontab -e`）：
+API 进程已内置每日备份：每天 **03:30（Asia/Shanghai）** 自动执行一次，服务启动时如果发现最近一次备份超过 24 小时会先补一次。**不再需要宿主机 crontab**，请把之前配置的备份 cron 删除，避免同一天生成两份。
 
-```bash
-30 3 * * * cd /opt/hostbox && docker compose exec -T server python -m app.cli backup >> /var/log/hostbox-backup.log 2>&1
-```
-
-- 备份文件命名 `anchor-YYYYmmdd-HHMMSS.dump`，自动保留 14 天。
-- 导出到宿主机：`docker compose cp server:/backups ./backups-$(date +%F)`。
-- 恢复：`docker compose exec -T postgres pg_restore -U hostbox -d hostbox --clean --if-exists < anchor-xxx.dump`（先停 server/worker）。
+- 关闭内置备份：设置 `BACKUP_WORKER_ENABLED=false`
+- 备份文件命名 `anchor-YYYYmmdd-HHMMSS.dump`，自动保留 14 天
+- 导出到宿主机：`docker compose cp server:/backups ./backups-$(date +%F)`
+- 恢复：`docker compose exec -T postgres pg_restore -U hostbox -d hostbox --clean --if-exists < anchor-xxx.dump`（先停 server/worker）
 
 ## 镜像发布
 

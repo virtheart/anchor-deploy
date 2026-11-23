@@ -19,6 +19,25 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.16 | 2026-11-20 18:20 | hostbox-server | `sha256:cebd8146cac44c4e67724ec5555a6cabf461b9a95a2cf421cb1eaa10a6a87906` | 安装包下载改为 302 预签名直链，内网 endpoint 自动回退中转 |
+| 0.0.16 | 2026-11-20 18:20 | hostbox-ui | `sha256:87a8bda13059f8edd55af9b6d3dcc9fbecf30a6f14ea273319e378be5922dd7e` | 与 0.0.15 内容一致，仅统一发布 tag |
+| 0.0.15 | 2026-11-20 17:40 | hostbox-server | `sha256:463db137c8d6f1e7ecb9317df8afd406fd40d7ed5ba196e7ee84ac25c9990295` | 安装包改为浏览器预签名直传对象存储（presign / complete），complete 校验大小与 SHA256 |
+| 0.0.15 | 2026-11-20 17:40 | hostbox-ui | `sha256:87a8bda13059f8edd55af9b6d3dcc9fbecf30a6f14ea273319e378be5922dd7e` | 「App 版本」上传改为浏览器算 SHA256 + XHR 直传 + 真实进度条 |
+| 0.0.14 | 2026-11-20 18:05 | hostbox-ui | `sha256:eb2475274444a43818e56d189eaf31f3e6176055313fbf141e6966156def2090` | 新增 `/privacy/embed`、`/terms/embed` 纯净版法律页（无导航/footer），供 App WebView 使用；正文与 `/privacy`、`/terms` 同源 |
+| 0.0.13 | 2026-11-20 14:32 | hostbox-ui | `sha256:bbf4928c2ad268715361ce59999a3da45a26df58d1784c087fa4abb07ad64fa7` | 隐私政策补开发者信息、服务条款去掉 AI 章节（与 App 1.4.4 对齐） |
+| 0.0.13 | 2026-11-20 14:52 | hostbox-server | `sha256:5583006ace0d983e3cf59d5d0a837e26d02111195d791a82ca2a9b4455b727c3` | 与 0.0.12 内容完全一致，仅补打 tag，保证 `HOSTBOX_TAG` 统一后整套 `up -d` 不会因缺 server:0.0.13 失败 |
+| 0.0.12 | 2026-11-20 10:30 | hostbox-server | `sha256:5583006ace0d983e3cf59d5d0a837e26d02111195d791a82ca2a9b4455b727c3` | App 用户分组（standard/beta）、AI 接口与 AI 点数商品仅内测可用 |
+| 0.0.12 | 2026-11-20 10:32 | hostbox-ui | `sha256:e2c9261c9894d891ff5d1c32c42b006b9e096f129f8bcdf99be1e8b8300f6079` | 用户管理支持分组筛选与「设为内测 / 移出内测」 |
+| 0.0.11 | 2026-11-19 20:40 | hostbox-server | `sha256:75aa39c513c77f9ad792adde2b984dd85680106e2ee45b57c706963a2a45ff95` | 内置每日备份（03:30，启动补齐）、推送告警附带具体未送达原因 |
+| 0.0.11 | 2026-11-19 20:41 | hostbox-ui | `sha256:9043da586059ceeda6767fc1888589fb75ea378ab94f2181893523e7199c00d4` | 与 0.0.10 内容一致，仅统一发布 tag |
+| 0.0.10 | 2026-11-19 20:10 | hostbox-server | `sha256:c24244c65e48150fe022d45b781e892b63e5ae1c73b9820388eb643124308e27` | 上传安装包自动解析版本号（APK AXML / IPA Info.plist） |
+| 0.0.10 | 2026-11-19 20:11 | hostbox-ui | `sha256:36423ffbd2d3129b1c0dbd8b21255f109629d124f038a2b3fc5c076a34b1c727` | 版本上传表单：版本号/构建号改为选填，按文件后缀自动切换平台 |
+| 0.0.9 | 2026-11-19 19:40 | hostbox-server | `sha256:c700fea4d72ab0549093c4552a13cc109aa1a7243ade9a9e1018700e9a7f1fde` | 概览接口扩展（用户/收入/AI/反馈/版本/服务状态）、支付宝查单错误可读化 |
+| 0.0.9 | 2026-11-19 19:41 | hostbox-ui | `sha256:38f6083116a898ef659d5731c6d47cb8a0ce69cb4b7f98e12bea8514db241110` | 后台概览页重设计、修复订单详情 404 链接、错误信息展示 |
+| 0.0.8 | 2026-11-19 20:05 | hostbox-server | `sha256:9326fb6a7cc5ec9fa7cf3cb2df515f95f919ae685bfe24adc05e7a2fec826738` | App 版本管理（APK 上传/发布/下载）、头像改为后端流式转发 |
+| 0.0.8 | 2026-11-19 20:06 | hostbox-ui | `sha256:9f34b51e9e3620264d9ef1ce4605f28bbe3b784358619d1426a4e4bef5faa890` | 后台「App 版本」页、官网下载页 Android 下载 + iOS 待发布 |
+| 0.0.7 | 2026-11-19 19:12 | hostbox-server | `sha256:4d1474ed221fd316c7b306f1301f70e9d27345a9931132bf4cfa83aae736d4ae` | 支付宝 App 支付、AI 点数钱包、Pro 永久会员、免费/Pro 权益门控 |
+| 0.0.7 | 2026-11-19 19:13 | hostbox-ui | `sha256:ad2782a435698ba04e47bea93392782b739e178b0cb42c2ce2b8feacb89f9539` | 支付宝支付开关、支付订单列表/详情、官网定价改为 Pro 永久 + AI 点数包 |
 | 0.0.6 | 2026-11-19 14:43 | hostbox-server | `sha256:010a00aacd77abab3fd634c133827471a3278be2da03dce963f103408858db38` | 短信按业务模板下发、会员开通短信+邮件、到期巡检 |
 | 0.0.6 | 2026-11-19 14:43 | hostbox-ui | `sha256:6978d89d27f712ab563055237533ace352499e5c700389879b5309e8698450bb` | 后台短信设置按业务模板逐项配 CODE 与测试发送 |
 | 0.0.5 | 2026-11-19 13:15 | hostbox-server | `sha256:5de627e1d3132e416f96ccd334d970144a9e6ec820c83126ceb117adbb0895ee` | 互联登录接口、后台身份解绑 |
@@ -38,6 +57,116 @@
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.16 明细
+
+- **后端 `hostbox-server:0.0.16`**
+  - 公开下载 `GET /api/public/app/releases/latest/download` 改为 **302 跳转到预签名 GET 地址**（30 分钟有效），200MB 安装包不再经服务器出口
+  - 签名里带上 `ResponseContentDisposition`，下载文件名仍是 `hostbox-x.y.z.apk`
+  - 当存储 endpoint 是本机/内网地址（`localhost`、`127.*`、`10.*`、`192.168.*`、`172.16-31.*`、`.local/.internal`）时自动回退为原来的流式中转，避免浏览器打不开
+  - 下载次数统计逻辑不变；无数据库迁移；后端 303 项测试通过（新增私有 endpoint 回退用例）
+- **前端 `hostbox-ui:0.0.16`**
+  - 与 0.0.15 内容一致，仅统一发布 tag
+- 注意：直链模式下用户可从下载地址看到对象存储域名，APK 本就是公开下载，一般可接受；若以后要绑定自有域名，建议在对象存储前加 CDN
+
+### 0.0.15 明细
+
+- **后端 `hostbox-server:0.0.15`**
+  - digest `sha256:463db137c8d6f1e7ecb9317df8afd406fd40d7ed5ba196e7ee84ac25c9990295`（index）
+  - 新增 `POST /api/admin/app-releases/presign`：校验平台/版本号/构建号/后缀/大小/SHA256 后签发预签名 PUT（30 分钟有效），把 `x-amz-meta-sha256` 写进签名
+  - 新增 `POST /api/admin/app-releases/complete`：对上架对象做 `HEAD`，校对大小与 metadata 里的 SHA256 一致才落库，并写审计
+  - `s3_media` 新增 `presign_put_url`，`head_object` 现在返回对象 metadata
+  - 原 `POST /api/admin/app-releases`（后端中转）保留，供版本号留空时自动解析安装包
+  - 无数据库迁移；后端 302 项测试通过（新增 3 个直传用例）
+- **前端 `hostbox-ui:0.0.15`**
+  - 「App 版本」上传：填写版本号与构建号时，浏览器用 `hash-wasm` 分块计算 SHA256 → 申请预签名地址 → XHR 直传对象存储（真实百分比进度）→ 调用 complete 登记；留空版本号仍走原中转接口
+  - 直传失败会提示检查存储地址是否公网可访问、存储桶是否允许跨域 PUT
+- **部署前置：存储桶必须配 CORS**（否则浏览器直传会被拦）
+  - AllowedOrigins: `https://hostbox.virtheart.com`
+  - AllowedMethods: `PUT`
+  - AllowedHeaders: `content-type, x-amz-meta-sha256`
+  - ExposeHeaders: `ETag`
+  - 存储设置的 endpoint 必须是浏览器可达的公网地址（内网 endpoint 无法直传）
+
+### 0.0.11 明细
+
+- **后端 `hostbox-server:0.0.11`**
+  - digest `sha256:75aa39c513c77f9ad792adde2b984dd85680106e2ee45b57c706963a2a45ff95`（index），amd64 子 manifest `sha256:06f276e46582b353c3eab0ac5d67928829466baee312663f44fb6b0518ea1734`
+  - 内置每日数据库备份：每天 03:30（Asia/Shanghai）执行；服务启动时若最近一次备份超过 24 小时会先补一次；保留 14 天。可用 `BACKUP_WORKER_ENABLED=false` 关闭
+  - 推送告警改为「推送未送达」，附带最近失败记录的具体原因（个推未配置 / 无设备 / 个推返回错误），并在配置或设备问题后提示检查推送设置
+  - 无数据库迁移
+  - 后端 295 项测试通过（新增备份时间计算测试）
+  - 部署后请删除宿主机旧的备份 crontab，避免同一天生成两份
+- **前端 `hostbox-ui:0.0.11`**
+  - digest `sha256:9043da586059ceeda6767fc1888589fb75ea378ab94f2181893523e7199c00d4`（index），amd64 子 manifest `sha256:11afcbd96b6ecf30b0b0dbc82437d3a80401ce3568485ff9fdaef6e6083d9666`
+  - 与 0.0.10 内容一致（本次无前端代码改动），仅统一发布 tag
+
+### 0.0.10 明细
+
+- **后端 `hostbox-server:0.0.10`**
+  - digest `sha256:c24244c65e48150fe022d45b781e892b63e5ae1c73b9820388eb643124308e27`（index），amd64 子 manifest `sha256:1d78c312859b858156505192e60de44a828042581ed7671c9dd94efdac3d840a`
+  - 新增 `app/services/package_metadata.py`：从 APK 的二进制 `AndroidManifest.xml`（AXML）解析 `versionName` / `versionCode` / `package`；从 IPA 的 `Payload/*.app/Info.plist` 解析 `CFBundleShortVersionString` / `CFBundleVersion` / `CFBundleIdentifier`
+  - `POST /api/admin/app-releases`：`version_name`、`build_number` 改为选填；缺省时自动解析，解析失败返回 400 并提示手动填写；只读取压缩包清单，不把安装包载入内存
+  - 无数据库迁移
+  - 后端 293 项测试通过；使用真实 `1.4.0+2026111903` APK 验证解析结果 `1.4.0 / 2026111903 / com.virtheart.hostbox`
+- **前端 `hostbox-ui:0.0.10`**
+  - digest `sha256:36423ffbd2d3129b1c0dbd8b21255f109629d124f038a2b3fc5c076a34b1c727`（index），amd64 子 manifest `sha256:11afcbd96b6ecf30b0b0dbc82437d3a80401ce3568485ff9fdaef6e6083d9666`
+  - 「App 版本」上传表单：版本号/构建号改为选填，留空由服务器解析；选择文件后按 `.apk` / `.ipa` 自动切换平台
+  - UI `lint`、`tsc`、`next build` 均通过
+
+### 0.0.9 明细
+
+- **后端 `hostbox-server:0.0.9`**
+  - digest `sha256:c700fea4d72ab0549093c4552a13cc109aa1a7243ade9a9e1018700e9a7f1fde`（index），amd64 子 manifest `sha256:38389a7e83a991ef26bddab9b5ef29a97e36777816974a4df7aa394eee110944`
+  - `GET /api/admin/overview` 扩展返回：`users`（总数/活跃/今日新增/近 7 天新增/Pro/永久）、`billing`（累计与今日收入、订单数、待支付、失败、近 7 天趋势、商品构成）、`assistant`（今日调用/用户、近 7 天、每日额度）、`feedback`（待处理/处理中/近 7 天解决）、`releases`（各平台最新已发布版本）、`services`（邮件/支付宝支付/对象存储/AI/推送配置状态）
+  - 支付宝主动查单：`error_response` 与业务错误优先读取 `sub_code`；新增 `ACQ.TRADE_NOT_EXIST`（用户尚未支付）视为仍待支付，不再报错；私钥/公钥格式与验签失败返回可读中文提示
+  - 无数据库迁移
+  - 测试 293 项全部通过
+- **前端 `hostbox-ui:0.0.9`**
+  - digest `sha256:38f6083116a898ef659d5731c6d47cb8a0ce69cb4b7f98e12bea8514db241110`（index），amd64 子 manifest `sha256:3931ad472fa5e16fe5f4a80ea072798474bd25e34d3de3dfab9d745cad2b2689`
+  - 后台概览页重设计：核心 KPI（App 用户 / Pro 会员 / 今日收入 / 今日 AI 调用）、近 7 天收入柱状图、商品构成、服务状态、待办提醒、App 版本下载量、最近操作、AI 用量
+  - 修复「支付订单 → 详情」404：链接由 `/billing/{id}` 改为 `/virtheart/billing/{id}`
+  - `apiJson` 支持解析后端 `{code, message}` 形式的错误详情，查单失败会直接显示支付宝返回的具体原因
+  - 基于 `anchor-ui` 当前工作区（未提交改动）
+
+### 0.0.8 明细
+
+- **后端 `hostbox-server:0.0.8`**
+  - digest `sha256:9326fb6a7cc5ec9fa7cf3cb2df515f95f919ae685bfe24adc05e7a2fec826738`（index），amd64 子 manifest `sha256:d1cd4ed6a386d6c9d121982a2e29ba0e82bcc2f3ec33d01c2e2b331b4900dcc6`
+  - 新增 App 版本管理：`app_releases` 表（平台、版本号、构建号、文件名、大小、SHA256、发布状态、下载次数）
+  - 管理端 `GET/POST /api/admin/app-releases`、`PATCH/DELETE /{id}`、`GET /{id}/download`（上传走私有对象存储 `releases/` 前缀，限制 1GB）
+  - 公开接口 `GET /api/public/app/releases/latest`、`GET /api/public/app/releases/latest/download`（官网下载页使用）
+  - 头像 `GET /api/app/avatars/{user_id}` 从 307 跳转签名地址改为后端流式转发，修复私有桶/内网 endpoint 下手机加载失败的问题
+  - **含 1 个数据库迁移**：`c3d4e5f6a7b8` 新建 `app_releases`
+  - 测试 293 项全部通过（新增 `tests/test_app_releases.py`）
+  - 基于 `anchor-server@b46bb6b` + 未提交的版本管理/头像改动
+- **前端 `hostbox-ui:0.0.8`**
+  - digest `sha256:9f34b51e9e3620264d9ef1ce4605f28bbe3b784358619d1426a4e4bef5faa890`（index），amd64 子 manifest `sha256:d3c6ea5604b570c55b1aabec4f3278ab8fa2e75c3adfe56957bc91add5e28225`
+  - 后台新增「App 版本」：上传 APK、发布/下架、删除、下载、下载次数
+  - 官网 `/download` 新增 Android 下载卡片（读取最新已发布版本），iOS 显示「待发布」
+  - 基于 `anchor-ui@2fc560c` + 未提交改动
+- 部署注意：**APK 上传经过反向代理，openresty/nginx 需要放开请求体大小**（如 `client_max_body_size 512m;`），否则 200MB 安装包会返回 413。
+
+### 0.0.7 明细
+
+- **后端 `hostbox-server:0.0.7`**
+  - digest `sha256:4d1474ed221fd316c7b306f1301f70e9d27345a9931132bf4cfa83aae736d4ae`（index），amd64 子 manifest `sha256:6b4a3d75a36337a6522d2c30ae3ff927c23c2b15361d4d12004925ee5f1ed835`
+  - 支付宝 App 支付全链路：`app/services/alipay_crypto.py`（RSA2 签名/验签）、`alipay_payment.py`（`alipay.trade.app.pay` / `alipay.trade.query`）、`billing.py`（下单、行锁结算、主动查单）
+  - 新增接口：`GET /api/app/billing/products`、`POST/GET /api/app/billing/orders`、`POST /api/app/billing/orders/{id}/sync`、公开回调 `POST /api/payments/alipay/notify`；后台 `GET /api/admin/billing/orders`、`GET /{id}`、`POST /{id}/sync`
+  - AI 点数体系：`app/services/ai_credits.py`（免费额度 Redis 计数 + 钱包流水，plan=2 / chat=1 / breakdown=1 / brain_dump=2 / rebalance=3），新增 `GET /api/app/assistant/quota`；额度不足返回 402 `ai_quota_exhausted`
+  - Pro 改为永久买断：`app_user_memberships.lifetime`，`grant_membership(lifetime=True)`，会员开通通知/短信/邮件支持永久文案
+  - 免费/Pro 门控 `app/services/plan_limits.py`：免费 3 个进行中提醒、最近 7 天历史、高级统计（`/insights/weeks`、`/insights/trends`）与协作邀请需 Pro，403 `pro_required` / `reminder_limit_reached`
+  - 支付宝设置新增 `payment_enabled` 开关与 `notify_url` 展示，回调路径已在 IP 限流中排除
+  - **含 1 个数据库迁移**：`b7f1c2d3e4a5` 新建 `billing_orders` / `ai_credit_wallets` / `ai_credit_transactions`，`app_user_memberships` 加 `lifetime`，`membership_redemptions` 加 `billing_order_id`；`up -d` 时 `migrate` 会自动执行
+  - 测试：后端 288 项全部通过（新增 `tests/test_billing.py`）
+  - 基于 `anchor-server@b46bb6b` + 未提交的支付/点数改动
+- **前端 `hostbox-ui:0.0.7`**
+  - digest `sha256:ad2782a435698ba04e47bea93392782b739e178b0cb42c2ce2b8feacb89f9539`（index），amd64 子 manifest `sha256:a015582258c259dc79e59824ccf954e4f1aff329935a187a7f869e0f92959e95`
+  - 支付宝设置页新增「App 支付」开关、支付可用性与异步通知地址展示
+  - 新增后台「支付订单」列表（搜索/状态/商品筛选/分页/查单）与订单详情页（含支付宝原始通知）
+  - 官网 `/pricing` 改为 Free / Pro 永久 ¥39.90 + AI 点数包（100/300/1000）
+  - 基于 `anchor-ui@2fc560c` + 未提交改动
+- App 端（Flutter）不走 SWR，本次单独打包 Android 正式版 `1.4.0+2026111903`（含支付宝支付、购买页、点数余额与额度引导）。
 
 ### 0.0.6 明细
 
@@ -95,11 +224,11 @@ docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/host
 ```bash
 cd anchor-server
 docker build --platform linux/amd64 \
-  -t swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.6 --load .
+  -t swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.11 --load .
 
 cd ../anchor-ui
 docker build --platform linux/amd64 \
-  -t swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.6 --load .
+  -t swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.11 --load .
 ```
 
 2. 登录并推送：
@@ -108,20 +237,20 @@ docker build --platform linux/amd64 \
 # 凭据只放在本机 shell 环境（~/.zshrc）或 CI Secret，不要写进仓库
 echo "$SWR_PASSWORD" | docker login swr.cn-north-4.myhuaweicloud.com -u "$SWR_USER" --password-stdin
 
-docker push swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.6
-docker push swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.6
+docker push swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.11
+docker push swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.11
 ```
 
 3. 核验远端 manifest 为 `linux/amd64`：
 
 ```bash
-docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.6 | head -20
+docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.11 | head -20
 ```
 
 输出里应能看到 `Platform: linux/amd64`。另有 `unknown/unknown` 一条是 buildx 附带
 的 provenance 证明，属正常现象，不影响拉取。
 
-4. 改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.6`，然后：
+4. 改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.11`，然后：
 
 ```bash
 cd /opt/hostbox
@@ -144,6 +273,13 @@ docker compose -f docker-compose.prod.yml ps
 
 | 时间 | 版本 | 操作人 | 结果 / 备注 |
 |---|---|---|---|
+| 2026-11-20 14:34 +08 | 0.0.13 | chenchun | ui 推送成功，远端 manifest 已确认 `linux/amd64`；镜像内 `/privacy` 含统一社会信用代码、`/terms` 无 AI 章节；无迁移；**服务器尚未切换 tag**（切到 0.0.13 后 `/privacy`、`/terms` 才会更新） |
+| 2026-11-19 20:42 +08 | 0.0.11 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；无数据库迁移；后端 295 项测试通过；含内置每日备份，部署后删除宿主机备份 crontab；服务器尚未切换 tag |
+| 2026-11-20 10:35 +08 | 0.0.12 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；迁移 `e6b7c8d9f0a1`（app_users.cohort）；后端 299 项测试通过 |
+| 2026-11-19 20:12 +08 | 0.0.10 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；无数据库迁移；后端 293 项测试通过、UI `lint` / `tsc` / `next build` 通过；真实 APK 解析验证通过（1.4.0+2026111903）；服务器尚未切换 tag |
+| 2026-11-19 19:42 +08 | 0.0.9 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；后端 293 项测试通过、UI `lint` / `tsc` / `next build` 通过；无数据库迁移；服务器尚未切换 tag。注意：概览页依赖新接口，server 与 ui 需同时更新 |
+| 2026-11-19 20:10 +08 | 0.0.8 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；冒烟通过（server `/api/health` 200，含 `app-releases` 管理/公开路由与迁移 `c3d4e5f6a7b8`；UI `/download`、`/virtheart/login`、`/virtheart/releases` 均 200，下载页含 Android / iOS 待发布）；**含迁移 `c3d4e5f6a7b8`（app_releases），`up -d` 后确认 `docker compose logs migrate`**；上传 APK 前需确认反向代理 `client_max_body_size` 足够大 |
+| 2026-11-19 19:16 +08 | 0.0.7 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；容器冒烟通过（server `/api/health` 200，镜像内确认含 `app_billing`/`alipay_notify` 路由与 `plan_limits`/`ai_credits`；UI `/`、`/virtheart/login`、`/virtheart/billing`、`/pricing` 均 200）；**含迁移 `b7f1c2d3e4a5`（billing_orders / ai_credit_wallets / ai_credit_transactions / memberships.lifetime / redemptions.billing_order_id），`up -d` 后需确认 `docker compose logs migrate` 无报错**；服务器尚未切换 tag |
 | 2026-11-19 14:45 +08 | 0.0.6 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；容器冒烟通过（UI `/`、`/virtheart/login`、`/virtheart/settings/sms` 均 200；server OpenAPI 127 条路径，`SmsTestRequest` 含 `template`、`SmsSettingsView` 含 `templates`）；**含迁移 `a3f1c7d9e2b4`（notifications.kind 加 membership），`up -d` 后需确认 `docker compose logs migrate` 无报错**；服务器尚未切换 tag |
 | 2026-11-19 13:16 +08 | 0.0.5 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；冒烟通过（UI `/` 与 `/virtheart/login` 均 200；server OpenAPI 127 条路径，含 4 个 `identities` 接口）；服务器尚未切换 tag |
 | 2026-11-19 12:40 +08 | 0.0.4 | chenchun | server / ui 均推送成功，远端 manifest 已确认 `linux/amd64`；容器冒烟通过（UI `/` 与 `/virtheart/login` 均 200，server OpenAPI 123 条路径含 5 个 `wechat` 接口）；服务器尚未切换 tag |

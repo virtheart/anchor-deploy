@@ -7,7 +7,7 @@ x-default-logging: &default-logging
     max-file: "3"
 
 x-server-image: &server-image
-  image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-server:${HOSTBOX_TAG:-0.0.6}
+  image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-server:${HOSTBOX_TAG:-0.0.12}
   logging: *default-logging
 
 x-server-env: &server-env
@@ -23,6 +23,7 @@ x-server-env: &server-env
   TRUSTED_HOSTS: ${TRUSTED_HOSTS:-["hostbox.virtheart.com","localhost","127.0.0.1"]}
   CORS_ORIGINS: ${CORS_ORIGINS:-["https://hostbox.virtheart.com"]}
   OPS_BACKUP_DIR: /backups
+  BACKUP_WORKER_ENABLED: ${BACKUP_WORKER_ENABLED:-true}
 
 services:
   postgres:
@@ -155,7 +156,7 @@ services:
         condition: service_healthy
 
   ui:
-    image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-ui:${HOSTBOX_TAG:-0.0.6}
+    image: ${SWR_REGISTRY:-swr.cn-north-4.myhuaweicloud.com}/${SWR_NAMESPACE:-virtheart}/hostbox-ui:${HOSTBOX_TAG:-0.0.12}
     container_name: hostbox-ui
     restart: unless-stopped
     logging: *default-logging
