@@ -19,6 +19,14 @@
 
 | 版本 | 构建时间 | 镜像 | 远端 digest（index） | 内容 |
 |---|---|---|---|---|
+| 0.0.31 | 2026-11-25 19:48 | hostbox-server | `sha256:112782be91e7fee17925c60b72dc61ffe955052a4c942a4691827c22cb9326c8` | 当前工作树重建；**含迁移 `b8e4f2a7c9d1`（任务重复状态）**；个推与小米/OPPO/vivo 通道配置及协作通知路由保持配套；镜像内迁移头、平台和关键文件哈希已核验；本次只推镜像，未切换生产 tag |
+| 0.0.31 | 2026-11-25 19:48 | hostbox-ui | `sha256:36208df2eb02866a2ee8cf1e8bf2e94698acdbed30287051a12ec11c11a0f448` | 推送设置页重排为个推基础配置、Android 厂商通道（小米/OPPO/vivo）和测试推送，明确后台渠道参数与 Android 构建凭证边界；类型检查、ESLint、生产构建及镜像路由冒烟通过；与 server 0.0.31 配套 |
+| 0.0.30 | 2026-11-25 14:04 | hostbox-server | `sha256:2a168d523129bb9b4f5a4f139be87214fab32adf4196aba38c9f4f1f6c772267` | 个推改为创建任务后按 CID 每批 200 个下发，逐 CID 统计成功/失败并支持 token 刷新重试；后台可配小米/OPPO/vivo 通道参数，小米协作通知路由到独立 channel；迁移无变化（仍为 `f7c2a9d4e6b8`）；后端 411 项测试通过；本次只推镜像，未切换生产 tag |
+| 0.0.30 | 2026-11-25 13:49 | hostbox-ui | `sha256:80231cf2161dfbb3731809dfad3c032d8d62e18d44af80b1bcecafa505c11e3f` | 个推设置页新增小米默认/协作 channel、OPPO channel/category/notify level、vivo category 与测试消息类型；类型检查、构建及页面冒烟通过；与 server 0.0.30 配套 |
+| 0.0.29 | 2026-11-24 21:32 | hostbox-server | `sha256:05b1c5b04cfe656741a7315b019fc2c8771a71168dc9afcdedb46d4306651f84` | 抖音正式 `user_info` 获取与 OpenID 一致性校验；第三方登录刷新公开昵称/头像；小米号码统一复用大陆号码归一化；迁移无变化（仍为 `f7c2a9d4e6b8`）；后端 405 项测试通过；本次只推镜像，未切换生产 tag |
+| 0.0.29 | 2026-11-24 21:30 | hostbox-ui | `sha256:572024570c3537e992473b787cd784e2e236760db7ee1866cf3b22a05ecde91e` | UI 无代码改动，与 0.0.28 同一 manifest，为统一 `HOSTBOX_TAG` 重打 0.0.29 标签；远端已确认 `linux/amd64` |
+| 0.0.28 | 2026-11-24 18:51 | hostbox-server | `sha256:e217980072acd31a6c174508d781af8755152d5594fc1a139d28ab6166f4381a` | 小米登录手机号统一为 11 位中国大陆号码，拒绝非大陆/非法号码；沿用 OpenID 优先、同手机号直接归并规则，留存 UnionID 与含 purePhone 的原始资料；迁移无变化（仍为 `f7c2a9d4e6b8`）；后端 399 项测试通过；本次只推镜像，未切换生产 tag |
+| 0.0.28 | 2026-11-24 18:56 | hostbox-ui | `sha256:572024570c3537e992473b787cd784e2e236760db7ee1866cf3b22a05ecde91e` | UI 无代码改动，与 0.0.27 同一 manifest，为统一 `HOSTBOX_TAG` 重打 0.0.28 标签；远端已确认 `linux/amd64` |
 | 0.0.27 | 2026-11-23 21:28 | hostbox-server | `sha256:6227e0c7c6c55e7aa1749c5730782d65e44f683d31b6494a481685d53e440eef` | 头像接口支持 `?v=legacy` 回看版本化之前的老头像；带合法版本号时允许在生效前取图，修复首次上传审核中后台看不到待审图；迁移无变化（仍为 `f7c2a9d4e6b8`）；审核 / 头像 31 项测试通过；本次只推镜像，服务器尚未切换 tag |
 | 0.0.27 | 2026-11-23 21:28 | hostbox-ui | `sha256:572024570c3537e992473b787cd784e2e236760db7ee1866cf3b22a05ecde91e` | 内容审核详情左右图固定取审核单快照，已落定记录展示「审核前 / 审核后」，修复通过后两边变成同一张头像；与 server 0.0.27 配套 |
 | 0.0.26 | 2026-11-23 19:21 | hostbox-server | `sha256:74c00dc1149f0ef52c33c91844837bf5f76c5bed29fd8454f6097c0c99554ffd` | 会话设备名按市场机型展示：内置 Google Play 设备清单（`app/data/device_models.json`），`Xiaomi 25019PNF3C` 显示为「小米15 Ultra」，只在展示层转换、不回写库；迁移无变化（仍为 `f7c2a9d4e6b8`）；设备相关 15 项测试通过；与 App 1.5.2（读 `ro.product.marketname`）配套；本次只推镜像，服务器尚未切换 tag |
@@ -77,6 +85,65 @@
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-server:0.0.5
 docker buildx imagetools inspect swr.cn-north-4.myhuaweicloud.com/virtheart/hostbox-ui:0.0.5
 ```
+
+### 0.0.31 明细
+
+- **后端 `hostbox-server:0.0.31`**
+  - digest（index）`sha256:112782be91e7fee17925c60b72dc61ffe955052a4c942a4691827c22cb9326c8`，运行 manifest `sha256:ec66b246530eb3cdddd8226101461b739c510433d4354bf84ee7fe00f1660ec5`，远端已确认 `linux/amd64`
+  - **含迁移 `b8e4f2a7c9d1`（任务重复状态）**，镜像内 `alembic heads` 已确认 `b8e4f2a7c9d1 (head)`
+  - 保留个推按 CID 分批下发、逐 CID 送达统计、token 刷新重试，以及小米/OPPO/vivo 后台渠道参数和小米协作 channel 路由
+  - 验证：镜像内 `getui.py`、`getui_settings.py`、`push_settings.py` 和迁移文件的 SHA-256 与本地一致
+- **前端 `hostbox-ui:0.0.31`**
+  - digest（index）`sha256:36208df2eb02866a2ee8cf1e8bf2e94698acdbed30287051a12ec11c11a0f448`，运行 manifest `sha256:bf3b1dcec788df4d82bb1d3917f8c77950ab4a10b5abbb64c43dc14b7b023f67`，远端已确认 `linux/amd64`
+  - 推送设置页分为个推基础配置、Android 厂商通道和测试推送；小米、OPPO、vivo 独立成卡片，并说明厂商凭证仍需放入 Android 构建环境
+  - 验证：`npm run build`、TypeScript、目标文件 ESLint 通过；镜像内 `/virtheart/login` 与 `/virtheart/settings/push` 返回 200，构建产物包含新分组文案
+- **升级方式（待执行）**：改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.31`，然后 `pull && up -d`；部署时确认迁移任务执行到 `b8e4f2a7c9d1`。**本次只推镜像，未切换生产 tag。**
+
+### 0.0.30 明细
+
+- **后端 `hostbox-server:0.0.30`**
+  - digest（index）`sha256:2a168d523129bb9b4f5a4f139be87214fab32adf4196aba38c9f4f1f6c772267`，运行 manifest `sha256:87be52ea245d7386bc8aa95875ee6b0096bf43feb92f4d9c929186a556bd53f1`，远端已确认 `linux/amd64`
+  - 个推发送改为 `/push/list/message` 创建任务，再按 `/push/list/cid` 每批最多 200 个 CID 下发；`is_async=false`，只把 `successed_online` / `successed_offline` 计为成功，`successed_ignore`、厂商错误和缺失状态计为失败
+  - token 失效码 `10001` 在创建任务和分批发送阶段都会刷新并重试一次；CID 先去重再分批
+  - 后台新增小米默认/协作 channel、OPPO channel/category/notify level、vivo category；密钥仍加密存储，接口只返回 `*_set`
+  - 小米协作类通知（指派、评论、项目邀请、成员变动、邀请处理）使用协作 channel，其余通知使用默认 channel；OPPO 默认 `notify_level=1`，vivo category 统一大写
+  - 镜像内 `alembic heads` 仍为 `f7c2a9d4e6b8 (head)`，**本版没有迁移**
+  - 验证：后端 411 项测试通过；镜像内个推三厂商载荷冒烟通过；`getui.py`、`getui_settings.py`、`push_settings.py` 的镜像内 SHA-256 与本地一致
+  - Dockerfile 增加可选 `PIP_INDEX_URL` / `UV_DEFAULT_INDEX` 构建参数，默认仍为 PyPI；本次因官方源下载停滞使用阿里云镜像完成构建，不影响运行时产物
+- **前端 `hostbox-ui:0.0.30`**
+  - digest（index）`sha256:80231cf2161dfbb3731809dfad3c032d8d62e18d44af80b1bcecafa505c11e3f`，运行 manifest `sha256:1b52500eadcffa541e49e770a5fe9319d1750d4602a38a9acac63493c329cccf`，远端已确认 `linux/amd64`
+  - 个推设置页可填写小米两个 channel（建议 `167666` / `167667`）、OPPO channel/category/notify level、vivo category，并显示当前配置状态
+  - 测试推送可选择“任务与日程提醒”或“协作任务动态”，用于验证小米不同 channel 路由
+  - 验证：`npm run build`、`tsc --noEmit`、目标文件 ESLint 通过；镜像内 `/virtheart/login` 与 `/virtheart/settings/push` 均返回 200，并确认包含“小米协作渠道 ID”
+- **升级方式（待执行）**：改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.30`，然后 `pull && up -d`；本版无迁移。部署后需在后台“推送设置”补齐个推及厂商参数，Android 构建环境填入厂商凭证后再做真机测试。**本次只推镜像，未切换生产 tag。**
+
+### 0.0.29 明细
+
+- **后端 `hostbox-server:0.0.29`**
+  - digest（index）`sha256:05b1c5b04cfe656741a7315b019fc2c8771a71168dc9afcdedb46d4306651f84`，运行 manifest `sha256:da7d56aaf88daae4cf4656123f7fe2bc06c091097b2636e73e25b8014a5dcadc`，远端已确认 `linux/amd64`
+  - 依赖与 `0.0.28` 完全一致，本版以该镜像为基础仅叠加 3 个运行时文件；镜像内代码 SHA-256 与本地一致
+  - 镜像内 `alembic heads` 仍为 `f7c2a9d4e6b8 (head)`，**本版没有迁移**
+  - 抖音授权码换取凭证后调用正式 `user_info` 接口，校验两次返回的 `open_id` 一致；持久化前移除 access/refresh token，仅保存公开资料
+  - 第三方身份每次登录刷新公开昵称/头像，不覆盖用户自行修改的账号资料
+  - 小米手机号统一复用中国大陆号码校验与归一化，`+86`、`0086`、空格和连字符均可处理，非大陆或非法号码返回 400
+  - 验证：后端 405 项测试通过；Ruff 通过；镜像平台、迁移头、代码哈希及远端 digest 均已核对
+- **前端 `hostbox-ui:0.0.29`**
+  - digest（index）`sha256:572024570c3537e992473b787cd784e2e236760db7ee1866cf3b22a05ecde91e`，远端 manifest 已确认 `linux/amd64`
+  - UI 无代码改动，与 0.0.28 同一 manifest，仅重打标签以保持前后端 `HOSTBOX_TAG` 一致
+- **升级方式（待执行）**：改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.29`，然后 `pull && up -d`；本版无迁移。**本次只推镜像，未切换生产 tag。**
+
+### 0.0.28 明细
+
+- **后端 `hostbox-server:0.0.28`**
+  - digest（index）`sha256:e217980072acd31a6c174508d781af8755152d5594fc1a139d28ab6166f4381a`，远端 manifest 已确认 `linux/amd64`
+  - 镜像内 `alembic heads` 仍为 `f7c2a9d4e6b8 (head)`，**本版没有迁移**
+  - 小米登录手机号优先取 `purePhone`，缺少时回退 `phone`，统一复用中国大陆号码校验，输出不带国家码的 11 位号码；`+86`、`0086`、空格和连字符均可归一化，非大陆或非法号码返回 400
+  - 账号归并规则保持不变：先按小米 OpenID 查身份，再按归一化手机号查现有账号，命中后直接复用并登录；身份记录保存 OpenID、UnionID 与包含 `purePhone` 的完整原始资料
+  - 验证：后端 399 项测试通过；本次变更文件 Ruff 通过；镜像内迁移头与手机号归一化检查通过
+- **前端 `hostbox-ui:0.0.28`**
+  - digest（index）`sha256:572024570c3537e992473b787cd784e2e236760db7ee1866cf3b22a05ecde91e`，远端 manifest 已确认 `linux/amd64`
+  - UI 无代码改动，与 0.0.27 同一 manifest，仅重打标签以保持前后端 `HOSTBOX_TAG` 一致
+- **升级方式（待执行）**：改服务器 `/opt/hostbox/.env.prod` 的 `HOSTBOX_TAG=0.0.28`，然后 `pull && up -d`；本版无迁移。**本次只推镜像，未切换生产 tag。**
 
 ### 0.0.27 明细
 
